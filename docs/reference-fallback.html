@@ -45,7 +45,7 @@ const blocks = createBlocksSystem({
 <tr id="api-window"><td data-label="kind + contract">property · window.blocks.system</td><td data-label="returns / type / default">BlocksSystem</td><td data-label="purpose">The same shared instance exposed in a browser.</td></tr>
 <tr><td data-label="kind + contract">option · catalogUrl</td><td data-label="returns / type / default">string | URL | null · null</td><td data-label="purpose">Base URL used by address() when a block has no url of its own.</td></tr>
 <tr><td data-label="kind + contract">option · font</td><td data-label="returns / type / default">{ family, href? } | null · null</td><td data-label="purpose">Set a family and optional stylesheet URL; blocks.font remains writable.</td></tr>
-<tr><td data-label="kind + contract">option · labels</td><td data-label="returns / type / default">Partial&lt;BlocksLabels&gt;</td><td data-label="purpose">Override move, resize, restore, minimize, dock, undock, pin, unpin, pinnedStaysVisible, close, copy, copied, copyFailed, reset, resetTitle, searchCount, searchHits or searchNone; blocks.labels is readonly.</td></tr>
+<tr><td data-label="kind + contract">option · labels</td><td data-label="returns / type / default">Partial&lt;BlocksLabels&gt;</td><td data-label="purpose">Override move, moved, resize, restore, minimize, dock, dockRail, undock, pin, unpin, pinnedStaysVisible, close, copy, copied, copyFailed, reset, resetTitle, searchCount, searchHits or searchNone; blocks.labels is readonly.</td></tr>
 <tr><td data-label="kind + contract">option · onIssue</td><td data-label="returns / type / default">(issue) =&gt; void | null · null</td><td data-label="purpose">Called with { code, message } and, when they apply, id, ids or option, whenever the system refuses or skips something without throwing: an unknown add() option, dock() on a pinned block, a hydrate() that finds nothing. Try onIssue: console.warn while building.</td></tr>
 <tr><td data-label="kind + contract">option · blocks</td><td data-label="returns / type / default">BlockDefinition[] · []</td><td data-label="purpose">Register definitions during creation.</td></tr>
 <tr id="api-version"><td data-label="kind + contract">property · version</td><td data-label="returns / type / default">string</td><td data-label="purpose">Module export with the version of this source, equal to package.json.</td></tr></tbody></table></div>
@@ -308,14 +308,15 @@ const source = blocks.snippet(&quot;block-note&quot;, { text: &quot;hello&quot; 
   <pre class="reference-code"><code>field.addEventListener(&quot;blocks:change&quot;, (event) =&gt; {
   const { type, id, ids } = event.detail;
 });</code></pre>
-  <div class="reference-table-wrap"><table class="reference-table"><thead><tr><th>kind + hook</th><th>purpose</th></tr></thead><tbody><tr><td data-label="kind + hook">event · blocks:change</td><td data-label="purpose">Fires after an add, compact, dock, undock, pin, unpin, minimize, restore, remove or reset state change, after a layout or title change of one block and when the grid changes.</td></tr>
+  <div class="reference-table-wrap"><table class="reference-table"><thead><tr><th>kind + hook</th><th>purpose</th></tr></thead><tbody><tr><td data-label="kind + hook">event · blocks:change</td><td data-label="purpose">Fires after an add, compact, dock, undock, pin, unpin, minimize, restore, remove or reset state change, after a layout, title, color or variant change of one block and when the grid changes.</td></tr>
 <tr id="api-batch"><td data-label="kind + hook">method · blocks.batch(fn)</td><td data-label="purpose">Run fn and publish everything it changes as one blocks:change of type batch. The changes themselves apply at once; batch() returns what fn returns.</td></tr>
 <tr><td data-label="kind + hook">event · blocks:resize</td><td data-label="purpose">Fires after pointer or keyboard resizing with id, input, axis, from and to.</td></tr>
 <tr><td data-label="kind + hook">hook · .blocks-system-surface</td><td data-label="purpose">The attached field and its layout tokens.</td></tr>
 <tr><td data-label="kind + hook">hook · .blocks-system-object</td><td data-label="purpose">One outer block.</td></tr>
 <tr><td data-label="kind + hook">hook · .blocks-system-menu</td><td data-label="purpose">Structural title bar and pointer drag area.</td></tr>
-<tr><td data-label="kind + hook">hook · .blocks-system-title</td><td data-label="purpose">Keyboard drag handle with button semantics while dragging is enabled.</td></tr>
+<tr><td data-label="kind + hook">hook · .blocks-system-title</td><td data-label="purpose">Keyboard drag handle with button semantics while dragging is enabled. Its id names the block through aria-labelledby.</td></tr>
 <tr><td data-label="kind + hook">hook · .blocks-system-content</td><td data-label="purpose">Content host.</td></tr>
+<tr><td data-label="kind + hook">hook · .blocks-system-status</td><td data-label="purpose">One hidden live region per system (role=&quot;status&quot;). It reads aloud where a keyboard move landed (label moved) and whether copying worked.</td></tr>
 <tr><td data-label="kind + hook">hook · .blocks-system-drop-preview</td><td data-label="purpose">Pointer landing preview.</td></tr>
 <tr><td data-label="kind + hook">hook · [data-block-object]</td><td data-label="purpose">Stable block id.</td></tr>
 <tr><td data-label="kind + hook">hook · [data-block-variant]</td><td data-label="purpose">Resolved appearance. Custom variant names pass validation and land here for consumer styling — for example a light footnote weight.</td></tr>
@@ -330,7 +331,28 @@ const source = blocks.snippet(&quot;block-note&quot;, { text: &quot;hello&quot; 
 <tr><td data-label="kind + hook">hook · [data-draggable]</td><td data-label="purpose">Surface drag state.</td></tr>
 <tr><td data-label="kind + hook">hook · [data-block-draggable]</td><td data-label="purpose">Effective drag state for one block.</td></tr>
 <tr><td data-label="kind + hook">hook · CSS custom properties</td><td data-label="purpose">--blocks-gap · --blocks-field-color · --blocks-paper-color · --blocks-ink-color · --blocks-text-color · --blocks-font-family · --blocks-content-padding</td></tr></tbody></table></div>
-  <p class="reference-details">For blocks:change, type is add (a block joined the field), compact, dock, undock, pin, unpin, minimize, restore, remove, reset (ids lists every block), layout (one block's span, place or fitHeight changed), grid (columns or rows changed), title (a titlebar text changed) or batch; id is one block or null, and ids lists affected blocks. A batch change also carries changes: the held events in order, each as { event, detail }.</p>
+  <p class="reference-details">For blocks:change, type is add (a block joined the field), compact, dock, undock, pin, unpin, minimize, restore, remove, reset (ids lists every block), layout (one block's span, place or fitHeight changed), grid (columns or rows changed), title (a titlebar text changed), color or variant (block.color or block.variant really changed) or batch; id is one block or null, and ids lists affected blocks. A batch change also carries changes: the held events in order, each as { event, detail }.</p>
+</section>
+
+<section id="storage" class="reference-fallback-entry">
+  <h2>store content</h2>
+  <p class="reference-intro">The separate blocks.system/storage entry keeps content out of the block core. Two backends share one contract: load(keys) returns documents with a revision, commit() saves documents and new files against that revision.</p>
+  <pre class="reference-code"><code>import { createJsonStorage } from &quot;blocks.system/storage&quot;;
+
+const storage = createJsonStorage({
+  directory: await showDirectoryPicker(),
+  documents: { page: &quot;content/page.json&quot; }
+});
+
+const { documents, revision } = await storage.load([&quot;page&quot;]);
+await storage.commit({ revision, documents: { page: documents.page } });</code></pre>
+  <div class="reference-table-wrap"><table class="reference-table"><thead><tr><th>kind + export</th><th>purpose</th></tr></thead><tbody><tr><td data-label="kind + export">method · createJsonStorage({ directory, documents })</td><td data-label="purpose">JSON files in a folder through the File System Access API; documents maps each key to a relative path.</td></tr>
+<tr><td data-label="kind + export">method · createHttpStorage({ endpoint, fetch? })</td><td data-label="purpose">The same contract against an endpoint: JSON to load, multipart to commit; HTTP 409 becomes a conflict.</td></tr>
+<tr><td data-label="kind + export">method · createBlocksStorage(adapter)</td><td data-label="purpose">Wraps your own load(keys) and commit(change) in the same contract.</td></tr>
+<tr><td data-label="kind + export">method · storage.load(keys?)</td><td data-label="purpose">Returns { documents, revision } for the given keys, or for all of them.</td></tr>
+<tr><td data-label="kind + export">method · storage.commit(change)</td><td data-label="purpose">Saves { documents, assets?, revision } and returns the new revision.</td></tr>
+<tr><td data-label="kind + export">property · BlocksStorageConflictError</td><td data-label="purpose">Thrown when the revision is out of date; error.code is BLOCKS_STORAGE_CONFLICT.</td></tr></tbody></table></div>
+  <p class="reference-details">When the stored revision changed in the meantime, commit() stops with BlocksStorageConflictError instead of overwriting newer work. Every error the module raises itself carries error.code: BLOCKS_STORAGE_INVALID_ARGUMENT, BLOCKS_STORAGE_UNKNOWN_DOCUMENT, BLOCKS_STORAGE_ASSET_EXISTS, BLOCKS_STORAGE_CONFLICT or BLOCKS_STORAGE_HTTP (with error.status). Errors from the file system, fetch or JSON.parse pass through unchanged. Sign-in, rights and validation stay with the application.</p>
 </section>
 
 <section id="errors" class="reference-fallback-entry">

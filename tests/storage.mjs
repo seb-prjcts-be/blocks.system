@@ -126,4 +126,23 @@ assert.equal((await http.commit({
 })).revision, "r2");
 assert.ok(httpRequest.options.body instanceof FormData, "HTTP commit verstuurt documenten en assets multipart");
 
+// Elke fout die de module zelf gooit, draagt een vaste code.
+const codeOf = async (fn) => { try { await fn(); return null; } catch (error) { return error.code ?? "(geen code)"; } };
+assert.deepEqual({
+  argument: await codeOf(() => createBlocksStorage({})),
+  unknown: await codeOf(() => json.load(["bestaat-niet"])),
+  assetExists: await codeOf(() => json.commit({ revision: null, documents: {}, assets: [{ path: "images/beheer/proef.png", file: new Blob(["x"]) }] })),
+  conflict: await codeOf(() => json.commit({ revision: "oud", documents: { page: {} } })),
+  http: await codeOf(() => createHttpStorage({
+    endpoint: "https://example.test/beheer.php",
+    fetch: async () => ({ ok: false, status: 403, async json() { return { error: "geen toegang" }; } })
+  }).load(["page"]))
+}, {
+  argument: "BLOCKS_STORAGE_INVALID_ARGUMENT",
+  unknown: "BLOCKS_STORAGE_UNKNOWN_DOCUMENT",
+  assetExists: "BLOCKS_STORAGE_ASSET_EXISTS",
+  conflict: "BLOCKS_STORAGE_CONFLICT",
+  http: "BLOCKS_STORAGE_HTTP"
+}, "storagefouten moeten een vaste code dragen");
+
 console.log("storagecontract in orde");

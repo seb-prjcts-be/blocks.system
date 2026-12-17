@@ -99,7 +99,7 @@ All three fire on the attached field and do not bubble: `blocks:change` (`{ type
 
 ## Errors
 
-Every thrown error has a stable `error.code` (`errorCodes` in `docs/api.json`). Messages are in Dutch and may change; switch on the code. What is refused without an error reaches `onIssue` (`issueCodes`).
+Every thrown error has a stable `error.code` (`errorCodes` in `docs/api.json`). Messages are in Dutch and may change; switch on the code. What is refused without an error reaches `onIssue` (`issueCodes`). The optional `blocks.storage.mjs` uses its own `BLOCKS_STORAGE_*` codes (`storage.errorCodes`).
 
 ## Cleaning up
 

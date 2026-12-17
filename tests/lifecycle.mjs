@@ -79,6 +79,37 @@ try {
       const removed = blocks.add("weg", { id: "weg", place: [1, 2] });
       removed.remove();
       out.codes.removed = codeOf(() => removed.span(1, 1));
+      out.codes.removedColor = codeOf(() => { removed.color = "red"; });
+      out.codes.removedVariant = codeOf(() => { removed.variant = "inverse"; });
+
+      // --- kleur en variant melden een wijziging, en alleen een echte
+      const appearanceStart = events.length;
+      two.color = "rgb(0, 160, 200)";
+      two.color = "rgb(0, 160, 200)";
+      two.variant = "inverse";
+      two.variant = "inverse";
+      two.color = "";
+      out.appearanceEvents = events.slice(appearanceStart).map((detail) => detail.type + ":" + detail.id);
+      two.variant = "regular";
+
+      // --- toegankelijkheid: naam van het block, de dockrail en de live-regio
+      const titleId = one.element.getAttribute("aria-labelledby");
+      two.dock(true);
+      const dockRail = field.querySelector(".blocks-system-dock")?.getAttribute("aria-label") ?? null;
+      const status = document.querySelector(".blocks-system-status");
+      two.dock(false);
+      const titleHandle = one.element.querySelector(".blocks-system-title");
+      titleHandle.focus();
+      titleHandle.dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowRight", bubbles: true }));
+      await frame();
+      out.a11y = {
+        named: titleId ? document.getElementById(titleId)?.textContent : null,
+        uniqueTitleIds: one.element.getAttribute("aria-labelledby") !== two.element.getAttribute("aria-labelledby"),
+        dockRail,
+        statusRole: status?.getAttribute("role") ?? null,
+        statusHidden: status ? getComputedStyle(status).clipPath !== "none" && status.getBoundingClientRect().width <= 1 : null,
+        announced: status?.textContent ?? null
+      };
 
       // --- momentopname met raster, en controleren zonder wijzigen
       const snapshot = blocks.exportLayout();
@@ -227,8 +258,17 @@ try {
     wrongLayout: "BLOCKS_WRONG_LAYOUT",
     unknownBlock: "BLOCKS_UNKNOWN_BLOCK",
     version: "BLOCKS_LAYOUT_VERSION",
-    removed: "BLOCKS_REMOVED"
+    removed: "BLOCKS_REMOVED",
+    removedColor: "BLOCKS_REMOVED",
+    removedVariant: "BLOCKS_REMOVED"
   }, "every thrown error must carry its stable code");
+  assert.deepEqual(v.appearanceEvents, ["color:twee", "variant:twee", "color:twee"], "color and variant must publish one change per real change");
+  assert.equal(v.a11y.named, "Eerste", "a block must take its accessible name from its title");
+  assert.equal(v.a11y.uniqueTitleIds, true, "every titlebar needs its own id");
+  assert.equal(v.a11y.dockRail, "dock", "the dock rail must have its own name, not the dock button's");
+  assert.equal(v.a11y.statusRole, "status", "the system must keep one live region");
+  assert.equal(v.a11y.statusHidden, true, "the live region must be read aloud, not shown");
+  assert.match(v.a11y.announced ?? "", /^Eerste: position \d of \d$/, "a keyboard move must be announced");
 
   assert.deepEqual(v.snapshotGrid, { columns: 4, rows: 2 }, "exportLayout() must name the grid it was made for");
   assert.equal(v.freeGrid, null, "a free layout has no grid to export");

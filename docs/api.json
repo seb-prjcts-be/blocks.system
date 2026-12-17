@@ -527,12 +527,14 @@
       {
         "name": "color",
         "kind": "property",
-        "signature": "color: string"
+        "signature": "color: string",
+        "doc": "The titlebar color. Setting a different value fires blocks:change of type \"color\"; on a removed block it throws BLOCKS_REMOVED."
       },
       {
         "name": "variant",
         "kind": "property",
-        "signature": "variant: string"
+        "signature": "variant: string",
+        "doc": "\"regular\", \"inverse\", \"color\" or \"random\" (resolved at once). A change fires blocks:change of type \"variant\"; on a removed block it throws BLOCKS_REMOVED."
       },
       {
         "name": "minimized",
@@ -1050,6 +1052,8 @@
     "layout",
     "grid",
     "title",
+    "color",
+    "variant",
     "batch"
   ],
   "errorCodes": [
@@ -1084,10 +1088,12 @@
   ],
   "labels": [
     "move",
+    "moved",
     "resize",
     "restore",
     "minimize",
     "dock",
+    "dockRail",
     "undock",
     "pin",
     "unpin",
@@ -1102,6 +1108,53 @@
     "searchHits",
     "searchNone"
   ],
+  "storage": {
+    "module": "blocks.storage.mjs",
+    "types": "blocks.storage.d.ts",
+    "exports": [
+      {
+        "name": "BlocksStorageConflictError",
+        "kind": "class"
+      },
+      {
+        "name": "createBlocksStorage",
+        "kind": "function"
+      },
+      {
+        "name": "createJsonStorage",
+        "kind": "function"
+      },
+      {
+        "name": "createHttpStorage",
+        "kind": "function"
+      }
+    ],
+    "members": [
+      {
+        "name": "kind",
+        "kind": "property",
+        "signature": "readonly kind: string",
+        "readonly": true
+      },
+      {
+        "name": "load",
+        "kind": "method",
+        "signature": "load(keys?: string[]): Promise<StorageSnapshot>"
+      },
+      {
+        "name": "commit",
+        "kind": "method",
+        "signature": "commit(change: StorageChange): Promise<{ revision: string | null }>"
+      }
+    ],
+    "errorCodes": [
+      "BLOCKS_STORAGE_INVALID_ARGUMENT",
+      "BLOCKS_STORAGE_UNKNOWN_DOCUMENT",
+      "BLOCKS_STORAGE_ASSET_EXISTS",
+      "BLOCKS_STORAGE_CONFLICT",
+      "BLOCKS_STORAGE_HTTP"
+    ]
+  },
   "dom": {
     "attributesWritten": [
       "data-block-addressed",
@@ -1186,6 +1239,7 @@
       "blocks-system-resize--block",
       "blocks-system-resize--inline",
       "blocks-system-search-results",
+      "blocks-system-status",
       "blocks-system-summary",
       "blocks-system-surface",
       "blocks-system-title"

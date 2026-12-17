@@ -472,7 +472,7 @@ assert.ok((manualCopy.match(/\byour\b/g) || []).length >= 10, "manual copy must 
 for (const anchor of [
   "exports", "options", "container", "system-methods", "grid", "system-state", "blocks", "add-options",
   "block-layout", "block-methods", "content", "titlebar-controls", "dragging", "reorder-event",
-  "appearance", "colors", "chance", "block-controller", "adapters", "adapter-methods", "field-dom", "css-hooks", "errors"
+  "appearance", "colors", "chance", "block-controller", "adapters", "adapter-methods", "field-dom", "css-hooks", "storage", "errors"
 ]) {
   assert.ok(referenceSectionsSource.includes('"' + anchor + '"'), "reference sections miss #" + anchor);
 }
@@ -481,7 +481,7 @@ const referenceOrder = [
   "reference-system-create", "reference-container", "reference-grid", "reference-block-create",
   "reference-block-layout", "reference-content", "reference-titlebar", "reference-dragging",
   "reference-appearance", "reference-color", "reference-chance", "reference-block-controller",
-  "reference-definition-create", "reference-adapter-methods", "reference-field-signals", "reference-system-errors"
+  "reference-definition-create", "reference-adapter-methods", "reference-field-signals", "reference-storage", "reference-system-errors"
 ];
 assert.deepEqual(Object.keys(docsContent.reference), referenceOrder, "reference content must follow the manual's educational sequence");
 assert.ok(referenceOrder.every((id, index) => index === 0 || referenceSectionsSource.indexOf('"' + referenceOrder[index - 1] + '"') < referenceSectionsSource.indexOf('"' + id + '"')), "reference section topology must preserve the educational sequence");

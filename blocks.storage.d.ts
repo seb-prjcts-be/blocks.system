@@ -28,7 +28,23 @@ export interface BlocksStorageAdapter {
   commit(change: StorageChange & { assets: StorageAsset[]; revision: string | null }): Promise<{ revision: string | null }>;
 }
 
-export class BlocksStorageConflictError extends Error {}
+/** Every error this module raises itself carries one of these on error.code. Errors from the file system, fetch or JSON.parse pass through unchanged. */
+export type BlocksStorageErrorCode =
+  | "BLOCKS_STORAGE_INVALID_ARGUMENT"
+  | "BLOCKS_STORAGE_UNKNOWN_DOCUMENT"
+  | "BLOCKS_STORAGE_ASSET_EXISTS"
+  | "BLOCKS_STORAGE_CONFLICT"
+  | "BLOCKS_STORAGE_HTTP";
+
+export interface BlocksStorageError extends Error {
+  code: BlocksStorageErrorCode;
+  /** Only with BLOCKS_STORAGE_HTTP: the HTTP status of the response. */
+  status?: number;
+}
+
+export class BlocksStorageConflictError extends Error {
+  readonly code: "BLOCKS_STORAGE_CONFLICT";
+}
 
 export function createBlocksStorage(adapter: BlocksStorageAdapter): BlocksStorage;
 

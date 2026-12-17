@@ -1,6 +1,7 @@
 # Logboek voor de Lucas Gent-clone
 
-De Lucas Gent-site (`C:\server\htdocs\lucasgent_clone_blocks`) laadt deze lib
+De Lucas Gent-site (`C:\server\htdocs\lucasgent_clone_blocks`, op GitHub
+`seb-prjcts-be/lucasgent_blocks_system`) laadt deze lib
 van jsDelivr op één vaste commit: `BLOCKS_SYSTEM_REF` in `index.php`. Een
 wijziging hier bereikt de site dus pas wanneer die regel verandert. Dit bestand
 houdt bij wat er sinds de huidige pin veranderde en wat dat voor de site
@@ -16,10 +17,28 @@ pin, schrijf dan de nieuwe commit bovenaan en ruim de afgewerkte lijst op.
 | Pin in de clone | `73036ee` (`index.php`, regel 47), sinds 2026-11-10 |
 | Vorige pin | `5787bdd` |
 | Clone-commit van de pin | `0fe06c9`, gepusht op 2026-11-10 |
-| Lib sinds de pin | alleen documentatie: dit logboek |
+| Lib sinds de pin | de ronde van 2026-12-17 hieronder; daarvoor alleen de docs-site (`2127ac5`) en dit logboek |
 
-De ronde hieronder zit dus in de pin. Ze blijft staan als naslag tot de
+De ronde van 2026-11-10 zit in de pin. Ze blijft staan als naslag tot de
 volgende ronde.
+
+## Ronde van 2026-12-17: toegankelijkheid, kleur en variant, opslagcodes
+
+Nog niet in de pin. Nagekeken door te lezen en te zoeken in de clone, niet door
+te draaien.
+
+| Wijziging in de lib | Wat de clone merkt |
+|---|---|
+| Elk block met een titelbalk krijgt `aria-labelledby`; de titel krijgt een `id` | Niets zichtbaars. Beeldtegels hebben geen titelbalk en krijgen niets. |
+| De dockrail heet `dock` in plaats van de knoptekst | Alleen voor een schermlezer. |
+| Eén verborgen `p.blocks-system-status` aan het einde van de body | Onzichtbaar met de CSS van de lib. Een controle die de kinderen van `body` telt, ziet er één meer. |
+| `blocks:change` met type `color` en `variant` | `js/blocks-page.mjs` regel 94 en `beheer/page-editor.mjs` regels 939, 948 en 1379 zetten `color` of `variant`, dus die events komen nu. `js/vierkant-raster.mjs` (`VERANDERINGEN`, regel 45) en het bewaren van `hydrate()` werken met een vaste lijst en slaan ze over. |
+| `color` en `variant` gooien `BLOCKS_REMOVED` op een verwijderd block | De editor zet ze alleen via `if (controller)` op een levend block. |
+| De Nederlandse zoekstatus zegt `29 blocks` in plaats van `29 blokken` | Zichtbaar op `/kaart` (`.kaart-zoek__stand`). De site zegt zelf al "weggezette blocks". Wil je "blokken" houden: geef `searchCount`, `searchHits` en `searchNone` mee in `js/kaart.mjs`. |
+| Opslagfouten dragen een code | De clone laadt `blocks.system/storage` in de import map, maar ik vond geen code die het gebruikt. |
+
+Bij de test letten op: de kaart (zoekstatus) en de editor (kleur en variant
+wijzigen, daarna bewaren).
 
 ## Uitslag van de test (2026-11-10, PRJCTS01)
 
