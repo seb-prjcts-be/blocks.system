@@ -505,25 +505,24 @@ De gemeten werking en grenzen staan duurzaam in
 
 Bekijk de [API-reference](https://seb-prjcts-be.github.io/blocks.system/docs/api.html)
 voor argumenten en returnwaarden. Publieke installatiesnippets zijn op de
-onveranderlijke `v0.6.1` vastgezet, dezelfde bron die de uitgebrachte docs
+onveranderlijke `v0.7.0` vastgezet, dezelfde bron die de uitgebrachte docs
 vermelden.
 
 ## Gecontroleerde status
 
-Op 2026-09-27 bevat release `v0.6.1` de gedocumenteerde publieke werking: één
+Op 2026-12-17 bevat release `v0.7.0` de gedocumenteerde publieke werking: één
 onveranderlijk layoutmodel, inhoudsgestuurde rijen met een optionele
 `rowHeight`, `startBlock()` zonder configuratie, beweging in fixed- en
 flow-grid, flow-grid-resize, atomaire layoutopslag, minimalisering die rijen
 vrijgeeft, favorieten die vooraan blijven, een dockrail boven of onder het
 raster met eigen ruimte en een optionele samenvatting per chip, `reset()` met
 een `saveBaseline()`-doel,
-`compact()`, adapters, events, TypeScript-declaraties, home, manual en
+`compact()`, adapters, `hydrate()` voor bestaande markup,
+`resolveAddress()` en `bindSearch()`, opzoeken met onder meer `block(id)`,
+`checkLayout()`, `batch()`, `destroy()`, foutcodes met `onIssue`,
+events, TypeScript-declaraties, home, manual en
 reference. De eerste echte consument, de Lucas Gent-site, draait erop zonder
 rasteromwegen.
-
-Deze README beschrijft `main`. Wat `main` heeft en `v0.6.1` niet, zoals
-`hydrate()`, `resolveAddress()` en `bindSearch()`, staat in
-[`docs/releases/unreleased.md`](docs/releases/unreleased.md).
 
 Lokaal geslaagd:
 
@@ -533,8 +532,9 @@ Lokaal geslaagd:
 - Gerichte browserchecks dekken de fixed-grid-documentatie en flow-grid-volgorde,
   resize, minimalisering en layoutherstel.
 
-`v0.6.1` is de recentste onveranderlijke publieke release; de toevoeging en
-migratienotitie staan in [`docs/releases/v0.6.1.md`](docs/releases/v0.6.1.md).
+`v0.7.0` is de recentste onveranderlijke publieke release; de toevoegingen en
+migratiestappen staan in [`docs/releases/v0.7.0.md`](docs/releases/v0.7.0.md).
+De toevoeging van `v0.6.1` staat in [`docs/releases/v0.6.1.md`](docs/releases/v0.6.1.md).
 De toevoegingen van `v0.6.0` staan in [`docs/releases/v0.6.0.md`](docs/releases/v0.6.0.md).
 De breaking changes en migratiestappen van `v0.5.0` staan in
 [`docs/releases/v0.5.0.md`](docs/releases/v0.5.0.md). De correctie van de

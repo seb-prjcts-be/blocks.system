@@ -6,7 +6,7 @@
  */
 
 /** Versie van deze bron; gelijk aan package.json. */
-export const version = "0.6.1";
+export const version = "0.7.0";
 
 const BUILT_IN_VARIANTS = Object.freeze(["regular", "inverse"]);
 const BUILT_IN_LAYOUTS = Object.freeze(["free", "fixed-grid", "flow-grid"]);

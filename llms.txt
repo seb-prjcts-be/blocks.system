@@ -6,10 +6,10 @@ This file is the short entry for an agent that has to write a page with blocks.s
 
 ## Which version
 
-- The latest tag is `v0.6.1`. Pages on the web load it from jsDelivr:
-  `https://cdn.jsdelivr.net/gh/seb-prjcts-be/blocks.system@v0.6.1/blocks.system.mjs` and `.../blocks.system.css`.
-- `main` has more than that tag. What is on `main` and not in the tag is listed in [docs/releases/unreleased.md](docs/releases/unreleased.md). That includes `hydrate()`, `resolveAddress()`, `bindSearch()`, `block()`, `blocks()`, `blockOf()`, `checkLayout()`, `batch()`, `destroy()`, error codes and `onIssue`.
-- To use those, load the module from a commit of `main` instead of from the tag.
+- The latest tag is `v0.7.0`. Pages on the web load it from jsDelivr:
+  `https://cdn.jsdelivr.net/gh/seb-prjcts-be/blocks.system@v0.7.0/blocks.system.mjs` and `.../blocks.system.css`.
+- That tag includes `hydrate()`, `resolveAddress()`, `bindSearch()`, `block()`, `blocks()`, `blockOf()`, `checkLayout()`, `batch()`, `destroy()`, error codes and `onIssue`. What it added is in [docs/releases/v0.7.0.md](docs/releases/v0.7.0.md).
+- When `main` moves past the tag, what it has extra is listed in `docs/releases/unreleased.md`.
 
 ## The smallest page
 
