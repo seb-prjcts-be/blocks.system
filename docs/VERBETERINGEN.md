@@ -8,14 +8,15 @@ die commit.
 ## Stand op 2026-11-10
 
 Een eerste ronde is uitgevoerd: alles wat erbij kon komen zonder bestaand
-gedrag te wijzigen. `npm run check` slaagt. De ronde is nog niet gecommit. Wat
-ze voor de Lucas Gent-site betekent, staat in
-[`LUCASGENT-CLONE.md`](LUCASGENT-CLONE.md).
+gedrag te wijzigen. `npm run check` slaagt. De ronde zit in commit `73036ee`.
+Een tweede ronde (2026-12-17) sloot #2 af en nam de toegankelijkheid en de
+opslagcodes uit "Buiten de tien" mee. Wat ze voor de Lucas Gent-site
+betekenen, staat in [`LUCASGENT-CLONE.md`](LUCASGENT-CLONE.md).
 
 | # | Stand | Gedaan | Nog open |
 |---|---|---|---|
 | 1 | gedaan | `block(id)`, `blocks()`, `blockOf(element)`, `block.title`, `block.layout` | |
-| 2 | grotendeels | Een code op elke fout; `onIssue` meldt stille weigeringen in `add()`, `dock()`, `pin()`, `hydrate()`, `bindSearch()` en `restoreLayout()` | De setters `color` en `variant` controleren nog niet of het block verwijderd is |
+| 2 | gedaan | Een code op elke fout, ook in `blocks.storage`; `onIssue` meldt stille weigeringen in `add()`, `dock()`, `pin()`, `hydrate()`, `bindSearch()` en `restoreLayout()`; `color` en `variant` weigeren een verwijderd block | |
 | 3 | deels | Raster in `exportLayout()`, `checkLayout()`, melding van overgeslagen id's | Weglaten betekent behouden; een haak om oude versies om te zetten |
 | 4 | open | | `blocks.persist()`; een geheugen-backend voor `blocks.storage` |
 | 5 | deels | Events `add` en `title`, `batch(fn)` | Waarde voor en na in het detail; opborrelen |
@@ -23,7 +24,7 @@ ze voor de Lucas Gent-site betekent, staat in
 | 7 | open | Alleen: `hydrate()` zegt waarom het niets doet, en is op te ruimen | `data-block-place`, titel uit de kop, CSS voor de eigen klassen, de site inhoud-eerst |
 | 8 | open | Alleen de eigen site: de reference meet haar blockhoogtes zelf met `fitHeight()` in plaats van met de hand getelde rijen | Spans per breedte in `add()`; de handleiding telt haar rijen nog met de hand |
 | 9 | open | | Ankers, `toc()`, zoeken over de catalogus |
-| 10 | gedaan | `docs/api.json` uit de types, de bron en de CSS; `llms.txt`; `AGENTS.md`; export `version` | De test die docs en code vergelijkt, kijkt nog alleen naar namen |
+| 10 | gedaan | `docs/api.json` uit de types, de bron en de CSS, nu ook met `blocks.storage`; `llms.txt`; `AGENTS.md`; export `version` | De test die docs en code vergelijkt, kijkt nog alleen naar namen |
 
 Wat open bleef, wijzigt bestaand gedrag of vraagt eerst een ontwerp. De
 beslissingen die op Seb wachten staan onderaan in `LUCASGENT-CLONE.md`.
@@ -213,7 +214,11 @@ markup-contract van `hydrate()` en de testopdrachten, en een geëxporteerde
 
 ## Buiten de tien
 
-- **Toegankelijkheid.** Het block (`<section>`) heeft geen toegankelijke naam.
+- **Toegankelijkheid.** Stand 2026-12-17: het block heeft nu een naam, de dock
+  een eigen label en verplaatsen en kopiëren worden voorgelezen. Enter en
+  spatie op de titel lezen voor waar het block staat en hoe het verder kan,
+  zodat de rol `button` klopt.
+  Oorspronkelijk: het block (`<section>`) heeft geen toegankelijke naam.
   De titel heeft `role="button"` maar doet niets op Enter of spatie. De dock
   draagt het label van de sluitknop. Kopiëren en verplaatsen met het
   toetsenbord melden niets aan een schermlezer.
@@ -225,5 +230,6 @@ markup-contract van `hydrate()` en de testopdrachten, en een geëxporteerde
   keer `v0.6.1` of `?v=` in 17 bestanden. Een `tools/release.mjs` kan dat doen.
 - **De pin van de consument.** Niets meldt op welke commit de Lucas Gent-site
   staat en wat ze mist.
-- **Opslag.** Geen `list`, `delete` of `has`; `load` gooit bij een ontbrekend
-  bestand, dus er is geen eerste keer.
+- **Opslag.** Geen `list`, `delete` of `has`. Stand 2026-12-17: een ontbrekend
+  bestand geeft `BLOCKS_STORAGE_MISSING_DOCUMENT`, of met `missing: "null"`
+  een leeg document dat de eerste `commit()` aanmaakt.

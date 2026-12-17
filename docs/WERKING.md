@@ -141,9 +141,21 @@ Elke fout loopt langs `coded()` en draagt een vaste code op `error.code`. Wat
 het systeem stil weigert of overslaat, gaat langs `report()` naar de optie
 `onIssue`; zonder die optie gebeurt er niets extra.
 
+De opslagmodule doet hetzelfde met eigen codes (`BLOCKS_STORAGE_*`), voor de
+fouten die ze zelf gooit.
+
 `hydrate()` en `bindSearch()` zetten elk een opruimer klaar. `destroy()`
 roept die aan, verwijdert de blocks en laat het veld los. Een gehydrateerde
 pagina krijgt daarbij haar oorspronkelijke HTML terug.
+
+## Voor schermlezers
+
+Elk block ontleent zijn naam aan zijn titelbalk (`aria-labelledby`); de
+dockrail heeft een eigen naam (`labels.dockRail`). `attach()` zet één verborgen
+live-regio (`.blocks-system-status`, `role="status"`) aan het einde van de
+body. Daarin meldt het systeem waar een verplaatsing met het toetsenbord
+landde (`labels.moved`) en of kopiëren lukte. Enter of spatie op een
+versleepbare titel zegt waar het block staat en hoe het verder kan. `destroy()` haalt ze weer weg.
 
 ## Voor machines
 

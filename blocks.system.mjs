@@ -45,10 +45,12 @@ function setMenuIcon(button, name, label) {
 const UI_LABELS = Object.freeze({
     en: Object.freeze({
         move: "move with the arrow keys",
+        moved: "{title}: position {position} of {total}",
         resize: "resize",
         restore: "restore",
         minimize: "minimize",
         dock: "close to the dock",
+        dockRail: "dock",
         undock: "return from the dock",
         pin: "pin as favorite",
         unpin: "remove as favorite",
@@ -65,10 +67,12 @@ const UI_LABELS = Object.freeze({
     }),
     nl: Object.freeze({
         move: "verplaatsen met de pijltjestoetsen",
+        moved: "{title}: plaats {position} van {total}",
         resize: "formaat wijzigen",
         restore: "herstellen",
         minimize: "minimaliseren",
         dock: "naar de dock sluiten",
+        dockRail: "dock",
         undock: "terug uit de dock",
         pin: "als favoriet vastzetten",
         unpin: "favoriet ongedaan maken",
@@ -79,9 +83,9 @@ const UI_LABELS = Object.freeze({
         copyFailed: "kopiëren mislukt",
         reset: "indeling terugzetten",
         resetTitle: "zet de volgorde, de favorieten en de weggezette blocks terug",
-        searchCount: "{total} blokken",
-        searchHits: "{hits} van {total} blokken, beste treffer bovenaan",
-        searchNone: "geen blok gevonden voor “{query}”"
+        searchCount: "{total} blocks",
+        searchHits: "{hits} van {total} blocks, beste treffer bovenaan",
+        searchNone: "geen block gevonden voor “{query}”"
     })
 });
 
@@ -416,6 +420,9 @@ function loadFontStylesheet(href) {
     document.head.appendChild(link);
 }
 
+// Geeft elke titelbalk een uniek id, zodat het block zijn naam eraan ontleent.
+let titleIdCounter = 0;
+
 const DEFAULT_GRID_MODES = Object.freeze([
     Object.freeze({ name: "wide", minWidth: 1080 }),
     Object.freeze({ name: "medium", minWidth: 680 }),
@@ -707,6 +714,9 @@ export function createBlocksSystem(options = {}) {
     let eventsMuted = false;
     let surface = null;
     let dock = null;
+    // Eén verborgen live-regio per systeem: zegt een schermlezer wat het
+    // toetsenbord verplaatste of wat kopiëren deed.
+    let statusNode = null;
     let columns = 1;
     // setGrid() zet een minimum; de inhoud bepaalt het werkelijke aantal rijen.
     let minRows = 1;
@@ -946,6 +956,14 @@ export function createBlocksSystem(options = {}) {
         }
 
         function emitReorder(detail) {
+            if (detail.input === "keyboard") {
+                const ordered = directObjects();
+                announce(formatLabel(labels.moved, {
+                    title: objects.get(detail.id)?.title || detail.id,
+                    position: ordered.findIndex((element) => element.getAttribute("data-block-object") === detail.id) + 1,
+                    total: ordered.length
+                }));
+            }
             publish("blocks:reorder", {
                 id: detail.id,
                 input: detail.input,
@@ -1390,11 +1408,26 @@ export function createBlocksSystem(options = {}) {
 
         function moveWithKeyboard(event) {
             if (!draggableEnabled || !surface || !(event.target instanceof Element)) return;
-            if (!new Set(["ArrowLeft", "ArrowUp", "ArrowRight", "ArrowDown"]).has(event.key)) return;
+            const activates = event.key === "Enter" || event.key === " ";
+            if (!activates && !new Set(["ArrowLeft", "ArrowUp", "ArrowRight", "ArrowDown"]).has(event.key)) return;
             const handle = event.target.closest(".blocks-system-title");
             const shell = handle?.closest(".blocks-system-object");
             if (!handle || event.target !== handle || !shell || shell.parentElement !== surface) return;
             if (shell.getAttribute("data-block-draggable") !== "true") return;
+
+            // De titel is een knop: Enter of spatie zegt waar het block staat
+            // en hoe het verder kan. Er verschuift niets.
+            if (activates) {
+                event.preventDefault();
+                const ordered = directObjects();
+                const id = shell.getAttribute("data-block-object");
+                announce(`${formatLabel(labels.moved, {
+                    title: objects.get(id)?.title || id,
+                    position: ordered.indexOf(shell) + 1,
+                    total: ordered.length
+                })}. ${labels.move}`);
+                return;
+            }
 
             if (layoutMode === "fixed-grid") {
                 if (!moveGridWithKeyboard(shell, event.key)) return;
@@ -1452,6 +1485,22 @@ export function createBlocksSystem(options = {}) {
 
     const drag = createDragController();
 
+    function ensureStatus() {
+        if (statusNode?.isConnected || typeof document === "undefined" || !document.body) return statusNode;
+        statusNode = document.createElement("p");
+        statusNode.className = "blocks-system-status";
+        statusNode.setAttribute("role", "status");
+        document.body.appendChild(statusNode);
+        return statusNode;
+    }
+
+    function announce(text) {
+        const node = ensureStatus();
+        if (!node) return;
+        // Dezelfde tekst twee keer na elkaar wordt anders niet opnieuw voorgelezen.
+        node.textContent = node.textContent === text ? `${text}\u00a0` : text;
+    }
+
     // Haalt alles wat het systeem op het veld zette er weer af.
     function releaseSurface() {
         if (!surface) return;
@@ -1486,6 +1535,8 @@ export function createBlocksSystem(options = {}) {
             if (surface) {
                 dock?.remove();
                 dock = null;
+                statusNode?.remove();
+                statusNode = null;
                 releaseSurface();
                 surface.removeAttribute("data-blocks-dock-position");
                 surface = null;
@@ -1508,6 +1559,7 @@ export function createBlocksSystem(options = {}) {
         if (surface && surface !== nextSurface) releaseSurface();
         if (surface !== nextSurface) drag.bind(nextSurface);
         surface = nextSurface;
+        ensureStatus();
         applySurfaceState();
         return api;
     }
@@ -1553,7 +1605,7 @@ export function createBlocksSystem(options = {}) {
         if (dock?.parentElement === surface) return dock;
         dock = document.createElement("aside");
         dock.className = "blocks-system-dock";
-        dock.setAttribute("aria-label", labels.dock);
+        dock.setAttribute("aria-label", labels.dockRail);
         surface.insertBefore(dock, surface.firstChild);
         return dock;
     }
@@ -2190,6 +2242,7 @@ export function createBlocksSystem(options = {}) {
             setMenuIcon(copyNode, state, copied ? labels.copied : labels.copyFailed);
             copyNode.setAttribute("data-state", state);
             copyNode.setAttribute("aria-label", `${titleNode?.textContent || id} ${copied ? labels.copied : labels.copyFailed}`);
+            announce(`${titleNode?.textContent || id}: ${copied ? labels.copied : labels.copyFailed}`);
             copyFeedbackTimer = setTimeout(resetCopyFeedback, 1600);
         }
 
@@ -2540,6 +2593,9 @@ export function createBlocksSystem(options = {}) {
                 menuNode.className = "blocks-system-menu";
                 titleNode = document.createElement("span");
                 titleNode.className = "blocks-system-title";
+                titleIdCounter += 1;
+                titleNode.id = `blocks-system-title-${titleIdCounter}`;
+                shell.setAttribute("aria-labelledby", titleNode.id);
                 actionsNode = document.createElement("span");
                 actionsNode.className = "blocks-system-actions";
                 menuNode.appendChild(titleNode);
@@ -2655,18 +2711,26 @@ export function createBlocksSystem(options = {}) {
             enumerable: true,
             get: () => colorValue,
             set(value) {
-                colorValue = String(value || "");
+                assertActive();
+                const nextColor = String(value || "");
+                if (nextColor === colorValue) return;
+                colorValue = nextColor;
                 if (colorValue) shell.style.setProperty("--block-color", colorValue);
                 else shell.style.removeProperty("--block-color");
                 syncMenuContrast();
+                emitChange({ type: "color", id });
             }
         });
         Object.defineProperty(controller, "variant", {
             enumerable: true,
             get: () => variantValue,
             set(value) {
+                assertActive();
+                const previousVariant = variantValue;
+                const previousColor = appearanceValue.color;
                 appearanceValue = resolveAppearance(value ?? variantMode);
                 syncAppearance();
+                if (variantValue !== previousVariant || appearanceValue.color !== previousColor) emitChange({ type: "variant", id });
             }
         });
         Object.defineProperty(controller, "minimized", {

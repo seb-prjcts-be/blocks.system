@@ -311,6 +311,15 @@ bijvoorbeeld met PHP en SQLite transactioneel uitvoeren; authenticatie,
 autorisatie, validatie en de concrete documentschema's blijven bewust bij de
 toepassing. `createBlocksStorage(adapter)` laat een derde backend hetzelfde
 contract implementeren.
+Elke fout die de opslagmodule zelf gooit, draagt een vaste `error.code`:
+`BLOCKS_STORAGE_INVALID_ARGUMENT`, `BLOCKS_STORAGE_UNKNOWN_DOCUMENT`,
+`BLOCKS_STORAGE_MISSING_DOCUMENT`, `BLOCKS_STORAGE_ASSET_EXISTS`, `BLOCKS_STORAGE_CONFLICT` of
+`BLOCKS_STORAGE_HTTP` (met `error.status`). Fouten van het bestandssysteem,
+`fetch` of `JSON.parse` gaan ongewijzigd door.
+Een ingesteld JSON-document waarvan het bestand nog niet bestaat, gooit bij
+`load()` `BLOCKS_STORAGE_MISSING_DOCUMENT`. Met
+`createJsonStorage({ ..., missing: "null" })` lees je het als `null`; de eerste
+`commit()` maakt het bestand dan aan.
 
 De ingebouwde varianten zijn `regular` en `inverse`; inverse wisselt papier en
 inkt over het inhoudsvlak. Een kleur uit je array gebruikt één generieke
@@ -417,10 +426,17 @@ De module exporteert ook `version`.
 - Eén block: `title`, `layout`, `menu`, `docked`, `dock`, `pinned`, `pin`, `minimized`, `draggable`, `span`, `fitHeight`, `place`, `summary`, `describe`, `variant`, `color`, `remove`.
 
 Toegankelijke menulabels volgen de documenttaal (`nl` of Engels) en zijn
-overschrijfbaar via `createBlocksSystem({ labels: { move, resize, minimize, dock, undock,
+overschrijfbaar via `createBlocksSystem({ labels: { move, moved, resize, minimize, dock, dockRail, undock,
 pin, unpin, pinnedStaysVisible, restore, close, copy, copied, copyFailed, reset, resetTitle,
 searchCount, searchHits, searchNone } })`. De zoeklabels vullen `{total}`, `{hits}` en `{query}`
-in. Bij een vergrendelde layout verdwijnen menuheaders uit de toetsenbordvolgorde; hun actieknoppen blijven bereikbaar.
+in.
+Elk block ontleent zijn toegankelijke naam aan zijn titelbalk
+(`aria-labelledby`), en de dockrail heeft een eigen naam (`dockRail`). Eén
+verborgen live-regio per systeem (`.blocks-system-status`, `role="status"`)
+leest voor waar een verplaatsing met het toetsenbord landde (`moved` vult
+`{title}`, `{position}` en `{total}` in) en of kopiëren lukte. Enter of spatie
+op een versleepbare titel leest voor waar het block staat en hoe het verder
+kan; er verschuift niets. Bij een vergrendelde layout verdwijnen menuheaders uit de toetsenbordvolgorde; hun actieknoppen blijven bereikbaar.
 
 Ieder nieuw block krijgt standaard één omkeerbare sluitactie. Die verplaatst het
 block naar een compacte dockrail (`dockPosition: "top"` of `"bottom"`), toont
@@ -465,7 +481,8 @@ flow-grid herschikt verwijdering vanzelf door de DOM-volgorde. Het veld vuurt
 `blocks:change` voor `add`, `compact`, `dock`, `undock`, `pin`, `unpin`,
 `minimize`, `restore`, `remove` en `reset`, plus `layout` wanneer de span,
 plaats of gemeten hoogte van één block verandert, `grid` wanneer de kolommen
-of rijen veranderen, `title` wanneer de tekst van een titelbalk verandert en
+of rijen veranderen, `title` wanneer de tekst van een titelbalk verandert,
+`color` en `variant` wanneer `block.color` of `block.variant` echt verandert, en
 `batch` na `blocks.batch(fn)`. Samen dekken ze alles wat `exportLayout()`
 vastlegt.
 Gebruik `block.fitHeight()` na een inhoudswijziging om de werkelijk gerenderde

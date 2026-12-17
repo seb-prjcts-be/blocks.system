@@ -16,5 +16,6 @@ export const REFERENCE_SECTIONS = Object.freeze([
   Object.freeze({ id: "reference-definition-create", anchor: "adapters", aliases: [] }),
   Object.freeze({ id: "reference-adapter-methods", anchor: "adapter-methods", aliases: [] }),
   Object.freeze({ id: "reference-field-signals", anchor: "field-dom", aliases: ["css-hooks"] }),
+  Object.freeze({ id: "reference-storage", anchor: "storage", aliases: [] }),
   Object.freeze({ id: "reference-system-errors", anchor: "errors", aliases: [] })
 ]);

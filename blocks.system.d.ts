@@ -8,10 +8,14 @@ export interface BlocksFont {
 
 export interface BlocksLabels {
   move: string;
+  /** Read aloud after a keyboard move; {title}, {position} and {total} are filled in. */
+  moved: string;
   resize: string;
   restore: string;
   minimize: string;
   dock: string;
+  /** Accessible name of the dock rail itself. */
+  dockRail: string;
   undock: string;
   pin: string;
   unpin: string;
@@ -198,7 +202,9 @@ export interface BlockController {
   title: string;
   /** The current span and place of this block, as exportLayout() writes them. */
   readonly layout: Readonly<{ span: readonly [columns: number, rows: number]; place: readonly [column: number, row: number] | null }>;
+  /** The titlebar color. Setting a different value fires blocks:change of type "color"; on a removed block it throws BLOCKS_REMOVED. */
   color: string;
+  /** "regular", "inverse", "color" or "random" (resolved at once). A change fires blocks:change of type "variant"; on a removed block it throws BLOCKS_REMOVED. */
   variant: string;
   minimized: boolean;
   docked: boolean;
@@ -257,7 +263,7 @@ export interface BlocksResizeDetail {
 }
 
 /** layout: a span, place or fitHeight change of one block; grid: the columns or rows changed; add: a block joined the field; title: its titlebar text changed; batch: everything batch() collected. */
-export type BlocksChangeType = "add" | "compact" | "dock" | "undock" | "pin" | "unpin" | "minimize" | "restore" | "remove" | "reset" | "layout" | "grid" | "title" | "batch";
+export type BlocksChangeType = "add" | "compact" | "dock" | "undock" | "pin" | "unpin" | "minimize" | "restore" | "remove" | "reset" | "layout" | "grid" | "title" | "color" | "variant" | "batch";
 
 /** One event batch() held back, in the order it happened. */
 export interface BlocksBatchedEvent {

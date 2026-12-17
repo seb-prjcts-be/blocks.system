@@ -130,6 +130,14 @@ toestemming. Voor publicatie:
 niet via npm publiceren. De publieke distributieroute is een GitHub-release-tag
 die jsDelivr voor ESM en CSS kan leveren.
 
+Een tag op deze repo heeft altijd de vorm `vX.Y.Z` en hoort bij een
+releasenota in `releases/`. jsDelivr leest elke tag als versie en kiest voor
+`@latest` of een URL zonder versie de hoogste. Een datumtag zoals
+`v2026.12.13` (gezet op 2026-12-13 vanuit PRJCTS01, op `2127ac5`) telt dan als
+versie 2026.12.13 en gaat voor elke echte release. Zo'n tag hoort hier niet;
+zet een script op PRJCTS01 er een, haal die dan weg en sluit deze repo in dat
+script uit.
+
 1. draai `npm run check` en `git diff --check`;
 2. stage uitsluitend bedoelde publieke bestanden;
 3. push alleen na Sebs expliciete opdracht;

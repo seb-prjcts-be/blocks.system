@@ -17,7 +17,14 @@ import {
   type BlocksSearchOptions,
   type BlocksSystem
 } from "blocks.system";
-import { createBlocksStorage, createHttpStorage, createJsonStorage } from "blocks.system/storage";
+import {
+  BlocksStorageConflictError,
+  createBlocksStorage,
+  createHttpStorage,
+  createJsonStorage,
+  type BlocksStorageError,
+  type BlocksStorageErrorCode
+} from "blocks.system/storage";
 import { createBlocksSystem as createMinBlocksSystem } from "blocks.system/min";
 
 declare const projectDirectory: FileSystemDirectoryHandle;
@@ -164,6 +171,13 @@ try {
 const destroyed: BlocksSystem = watched.destroy();
 const moduleVersion: string = version;
 void [every, around, batched, destroyed, moduleVersion, reported];
+
+const changeType: BlocksChangeDetail["type"] = "variant";
+const labelMoved: string = blocks.labels.moved + blocks.labels.dockRail;
+const storageCode: BlocksStorageErrorCode = new BlocksStorageConflictError().code;
+declare const storageError: BlocksStorageError;
+const httpStatus: number | undefined = storageError.status;
+void [changeType, labelMoved, storageCode, httpStatus];
 
 // @ts-expect-error Grid dimensions are readable state, not writable settings.
 blocks.columns = 9;

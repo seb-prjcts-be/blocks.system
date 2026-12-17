@@ -2211,7 +2211,7 @@ try {
       "reference-system-create", "reference-container", "reference-grid", "reference-block-create",
       "reference-block-layout", "reference-content", "reference-titlebar", "reference-dragging",
       "reference-appearance", "reference-color", "reference-chance", "reference-block-controller",
-      "reference-definition-create", "reference-adapter-methods", "reference-field-signals", "reference-system-errors"
+      "reference-definition-create", "reference-adapter-methods", "reference-field-signals", "reference-storage", "reference-system-errors"
     ], "reference volgt niet dezelfde onderwijsroute als de manual");
     assert.deepEqual(linearReference.missingAnchors, [], "reference verliest nieuwe of bestaande deep links");
     for (const kind of ["property", "method", "event", "option"]) {
@@ -2227,7 +2227,7 @@ try {
       expression: "Array.from(document.querySelectorAll('#reference-board > .blocks-system-object'), (block) => { const title = block.querySelector(':scope > .blocks-system-menu > .blocks-system-title'); return { actions: block.querySelectorAll(':scope > .blocks-system-menu button').length, draggable: block.dataset.blockDraggable, tabIndex: title.tabIndex, role: title.getAttribute('role') }; })",
       returnByValue: true
     });
-    assert.equal(referenceInteractionsResult.result.value.length, 16, "reference mist blocks in de interactie-audit");
+    assert.equal(referenceInteractionsResult.result.value.length, 17, "reference mist blocks in de interactie-audit");
     assert.ok(referenceInteractionsResult.result.value.every(function (block) {
       return block.actions === 1 && block.draggable === "true" && block.tabIndex === 0 && block.role === "button";
     }), "reference gebruikt niet op elk block de standaard dock- en sleepinteractie");

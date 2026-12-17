@@ -30,10 +30,12 @@ assert.equal(singleton.inversionVariation, 1 / 3, "automatic inversion must pres
 assert.equal("colorVary" in singleton, false, "the abbreviated colorVary name must leave the public API");
 assert.deepEqual(singleton.labels, {
   move: "move with the arrow keys",
+  moved: "{title}: position {position} of {total}",
   resize: "resize",
   restore: "restore",
   minimize: "minimize",
   dock: "close to the dock",
+  dockRail: "dock",
   undock: "return from the dock",
   pin: "pin as favorite",
   unpin: "remove as favorite",

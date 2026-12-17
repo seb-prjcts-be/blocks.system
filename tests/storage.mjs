@@ -19,13 +19,13 @@ function memoryDirectory(initial = {}) {
       async getDirectoryHandle(name, options = {}) {
         const next = `${prefix}${name}/`;
         if (!options.create && ![...files.keys()].some((path) => path.startsWith(next))) {
-          throw new Error(`map ontbreekt: ${next}`);
+          throw new DOMException(`map ontbreekt: ${next}`, "NotFoundError");
         }
         return directory(next);
       },
       async getFileHandle(name, options = {}) {
         const path = `${prefix}${name}`;
-        if (!files.has(path) && !options.create) throw new Error(`bestand ontbreekt: ${path}`);
+        if (!files.has(path) && !options.create) throw new DOMException(`bestand ontbreekt: ${path}`, "NotFoundError");
         if (!files.has(path)) files.set(path, { bytes: new Uint8Array(), modified: 1 });
         return {
           async getFile() {
@@ -125,5 +125,38 @@ assert.equal((await http.commit({
   assets: [{ path: "images/proef.png", file: new Blob(["beeld"]) }]
 })).revision, "r2");
 assert.ok(httpRequest.options.body instanceof FormData, "HTTP commit verstuurt documenten en assets multipart");
+
+// Een document dat nog niet bestaat: standaard een vaste fout, met
+// missing: "null" een leeg document dat de eerste commit aanmaakt.
+const fresh = memoryDirectory({});
+const strict = createJsonStorage({ directory: fresh.root, documents: { page: "content/page.json" } });
+await assert.rejects(() => strict.load(["page"]), (error) => error.code === "BLOCKS_STORAGE_MISSING_DOCUMENT", "een ontbrekend document geeft standaard een vaste code");
+const lenient = createJsonStorage({ directory: fresh.root, documents: { page: "content/page.json" }, missing: "null" });
+const first = await lenient.load();
+assert.deepEqual(first.documents, { page: null }, "met missing: \"null\" is een ontbrekend document null");
+assert.equal(first.revision, "page:missing", "de revisie van een ontbrekend document is stabiel");
+await lenient.commit({ revision: first.revision, documents: { page: { title: "eerste" } } });
+assert.equal((await lenient.load()).documents.page.title, "eerste", "de eerste commit maakt het bestand aan");
+await assert.rejects(() => lenient.commit({ revision: first.revision, documents: { page: { title: "te laat" } } }), BlocksStorageConflictError, "na de eerste commit is de lege revisie verouderd");
+assert.throws(() => createJsonStorage({ directory: fresh.root, documents: { page: "p.json" }, missing: "leeg" }), (error) => error.code === "BLOCKS_STORAGE_INVALID_ARGUMENT", "missing kent alleen throw en null");
+
+// Elke fout die de module zelf gooit, draagt een vaste code.
+const codeOf = async (fn) => { try { await fn(); return null; } catch (error) { return error.code ?? "(geen code)"; } };
+assert.deepEqual({
+  argument: await codeOf(() => createBlocksStorage({})),
+  unknown: await codeOf(() => json.load(["bestaat-niet"])),
+  assetExists: await codeOf(() => json.commit({ revision: null, documents: {}, assets: [{ path: "images/beheer/proef.png", file: new Blob(["x"]) }] })),
+  conflict: await codeOf(() => json.commit({ revision: "oud", documents: { page: {} } })),
+  http: await codeOf(() => createHttpStorage({
+    endpoint: "https://example.test/beheer.php",
+    fetch: async () => ({ ok: false, status: 403, async json() { return { error: "geen toegang" }; } })
+  }).load(["page"]))
+}, {
+  argument: "BLOCKS_STORAGE_INVALID_ARGUMENT",
+  unknown: "BLOCKS_STORAGE_UNKNOWN_DOCUMENT",
+  assetExists: "BLOCKS_STORAGE_ASSET_EXISTS",
+  conflict: "BLOCKS_STORAGE_CONFLICT",
+  http: "BLOCKS_STORAGE_HTTP"
+}, "storagefouten moeten een vaste code dragen");
 
 console.log("storagecontract in orde");

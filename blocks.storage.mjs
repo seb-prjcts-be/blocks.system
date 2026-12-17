@@ -1,6 +1,12 @@
+// Elke fout van deze module draagt een vaste error.code, net als de kern.
+function coded(error, code) {
+  error.code = code;
+  return error;
+}
+
 function assertPlainObject(value, label) {
   if (!value || typeof value !== "object" || Array.isArray(value)) {
-    throw new TypeError(`${label} verwacht een object.`);
+    throw coded(new TypeError(`${label} verwacht een object.`), "BLOCKS_STORAGE_INVALID_ARGUMENT");
   }
   return value;
 }
@@ -9,7 +15,7 @@ function normalizeRelativePath(value, label = "pad") {
   const path = String(value || "").replaceAll("\\", "/");
   const parts = path.split("/");
   if (parts.some((part) => !part || part === "." || part === "..")) {
-    throw new TypeError(`${label} verwacht een relatief pad zonder lege delen, "." of "..".`);
+    throw coded(new TypeError(`${label} verwacht een relatief pad zonder lege delen, "." of "..".`), "BLOCKS_STORAGE_INVALID_ARGUMENT");
   }
   return path;
 }
@@ -25,6 +31,16 @@ async function resolveFileHandle(root, normalizedPath, create = false) {
 
   const handle = await directory.getFileHandle(name, { create });
   return { directory, name, handle };
+}
+
+// Zoekt een bestaand bestand zonder iets aan te maken; null als het er niet is.
+async function findFileHandle(root, normalizedPath) {
+  try {
+    return await resolveFileHandle(root, normalizedPath, false);
+  } catch (error) {
+    if (error?.name === "NotFoundError") return null;
+    throw error;
+  }
 }
 
 async function createExclusiveAssetFile(root, normalizedPath) {
@@ -54,7 +70,7 @@ async function createExclusiveAssetFile(root, normalizedPath) {
       // Bestand bestaat nog niet; we maken het hieronder aan.
     }
     if (exists) {
-      throw new RangeError(`Storage asset bestaat al: ${normalizedPath}`);
+      throw coded(new RangeError(`Storage asset bestaat al: ${normalizedPath}`), "BLOCKS_STORAGE_ASSET_EXISTS");
     }
   }
 
@@ -73,14 +89,14 @@ function resolveDocumentKeys(keys, availableKeys, availableKeySet) {
     return availableKeys;
   }
   if (!Array.isArray(keys) || keys.length === 0) {
-    throw new TypeError("storage.load(keys) verwacht minstens één documentsleutel.");
+    throw coded(new TypeError("storage.load(keys) verwacht minstens één documentsleutel."), "BLOCKS_STORAGE_INVALID_ARGUMENT");
   }
 
   const uniqueKeys = new Set();
   for (const rawKey of keys) {
     const key = String(rawKey || "");
     if (!availableKeySet.has(key)) {
-      throw new RangeError(`Onbekend storagedocument: ${key || "(leeg)"}`);
+      throw coded(new RangeError(`Onbekend storagedocument: ${key || "(leeg)"}`), "BLOCKS_STORAGE_UNKNOWN_DOCUMENT");
     }
     uniqueKeys.add(key);
   }
@@ -93,14 +109,14 @@ function normalizeChange(change) {
   const rawAssets = change.assets === undefined ? [] : change.assets;
 
   if (!Array.isArray(rawAssets)) {
-    throw new TypeError("storage.commit(change).assets verwacht een array.");
+    throw coded(new TypeError("storage.commit(change).assets verwacht een array."), "BLOCKS_STORAGE_INVALID_ARGUMENT");
   }
 
   const assets = rawAssets.map((asset, index) => {
     const label = `storage asset ${index + 1}`;
     assertPlainObject(asset, label);
     if (!(asset.file instanceof Blob)) {
-      throw new TypeError(`${label} verwacht een Blob als file.`);
+      throw coded(new TypeError(`${label} verwacht een Blob als file.`), "BLOCKS_STORAGE_INVALID_ARGUMENT");
     }
     return {
       path: normalizeRelativePath(asset.path, `${label}.path`),
@@ -119,13 +135,14 @@ export class BlocksStorageConflictError extends Error {
   constructor(message = "De opgeslagen inhoud is intussen gewijzigd.") {
     super(message);
     this.name = "BlocksStorageConflictError";
+    this.code = "BLOCKS_STORAGE_CONFLICT";
   }
 }
 
 export function createBlocksStorage(adapter) {
   assertPlainObject(adapter, "createBlocksStorage(adapter)");
   if (typeof adapter.load !== "function" || typeof adapter.commit !== "function") {
-    throw new TypeError("Een storage-adapter moet load(keys) en commit(change) leveren.");
+    throw coded(new TypeError("Een storage-adapter moet load(keys) en commit(change) leveren."), "BLOCKS_STORAGE_INVALID_ARGUMENT");
   }
 
   return Object.freeze({
@@ -153,7 +170,7 @@ export function createJsonStorage(options) {
   assertPlainObject(options, "createJsonStorage(options)");
   const root = options.directory;
   if (!root || typeof root.getDirectoryHandle !== "function" || typeof root.getFileHandle !== "function") {
-    throw new TypeError("createJsonStorage() verwacht een FileSystemDirectoryHandle als directory.");
+    throw coded(new TypeError("createJsonStorage() verwacht een FileSystemDirectoryHandle als directory."), "BLOCKS_STORAGE_INVALID_ARGUMENT");
   }
 
   const configured = assertPlainObject(options.documents, "createJsonStorage().documents");
@@ -166,21 +183,31 @@ export function createJsonStorage(options) {
 
   const availableKeys = Object.keys(paths);
   if (availableKeys.length === 0) {
-    throw new TypeError("createJsonStorage().documents mag niet leeg zijn.");
+    throw coded(new TypeError("createJsonStorage().documents mag niet leeg zijn."), "BLOCKS_STORAGE_INVALID_ARGUMENT");
+  }
+
+  const missing = options.missing === undefined ? "throw" : options.missing;
+  if (missing !== "throw" && missing !== "null") {
+    throw coded(new TypeError('createJsonStorage().missing verwacht "throw" of "null".'), "BLOCKS_STORAGE_INVALID_ARGUMENT");
   }
 
   const availableKeySet = new Set(availableKeys);
   const sortedKeys = [...availableKeys].sort();
 
+  // Een ontbrekend bestand is met missing: "null" een leeg document, zodat een
+  // eerste commit het kan aanmaken. Anders zegt een vaste code wat er mist.
+  async function readDocumentFile(key) {
+    const found = await findFileHandle(root, paths[key]);
+    if (found) return found.handle.getFile();
+    if (missing === "null") return null;
+    throw coded(new RangeError(`Storagedocument ontbreekt: ${key} (${paths[key]})`), "BLOCKS_STORAGE_MISSING_DOCUMENT");
+  }
+
   async function readRevision(filesByKey) {
     const parts = await Promise.all(
       sortedKeys.map(async (key) => {
-        let file = filesByKey?.get(key);
-        if (!file) {
-          const { handle } = await resolveFileHandle(root, paths[key]);
-          file = await handle.getFile();
-        }
-        return `${key}:${file.lastModified || 0}:${file.size}`;
+        const file = filesByKey?.has(key) ? filesByKey.get(key) : await readDocumentFile(key);
+        return file ? `${key}:${file.lastModified || 0}:${file.size}` : `${key}:missing`;
       })
     );
     return parts.join("|");
@@ -192,10 +219,9 @@ export function createJsonStorage(options) {
 
     const entries = await Promise.all(
       selectedKeys.map(async (key) => {
-        const { handle } = await resolveFileHandle(root, paths[key]);
-        const file = await handle.getFile();
+        const file = await readDocumentFile(key);
         filesByKey.set(key, file);
-        return [key, JSON.parse(await file.text())];
+        return [key, file ? JSON.parse(await file.text()) : null];
       })
     );
 
@@ -213,7 +239,7 @@ export function createJsonStorage(options) {
     const documentEntries = Object.entries(change.documents);
     for (const [key] of documentEntries) {
       if (!availableKeySet.has(key)) {
-        throw new RangeError(`Onbekend storagedocument: ${key}`);
+        throw coded(new RangeError(`Onbekend storagedocument: ${key}`), "BLOCKS_STORAGE_UNKNOWN_DOCUMENT");
       }
     }
 
@@ -223,27 +249,34 @@ export function createJsonStorage(options) {
     ]);
 
     const backups = [];
-    const createdAssets = [];
+    const createdFiles = [];
 
     try {
       for (const asset of change.assets) {
         const target = await createExclusiveAssetFile(root, asset.path);
-        createdAssets.push(target);
+        createdFiles.push(target);
         await writeFile(target.handle, await asset.file.arrayBuffer());
       }
 
       for (const [key, serializedContent] of serializedDocuments) {
-        const target = await resolveFileHandle(root, paths[key]);
-        const currentFile = await target.handle.getFile();
-        backups.push({ handle: target.handle, value: await currentFile.text() });
-        await writeFile(target.handle, serializedContent);
+        const existing = await findFileHandle(root, paths[key]);
+        if (existing) {
+          const currentFile = await existing.handle.getFile();
+          backups.push({ handle: existing.handle, value: await currentFile.text() });
+          await writeFile(existing.handle, serializedContent);
+        } else {
+          // Een nieuw document: bij een fout verdwijnt het weer.
+          const created = await resolveFileHandle(root, paths[key], true);
+          createdFiles.push(created);
+          await writeFile(created.handle, serializedContent);
+        }
       }
     } catch (error) {
       try {
         for (const backup of backups) {
           await writeFile(backup.handle, backup.value);
         }
-        for (const asset of createdAssets) {
+        for (const asset of createdFiles) {
           await asset.directory.removeEntry?.(asset.name);
         }
       } catch (rollbackError) {
@@ -262,12 +295,12 @@ export function createHttpStorage(options) {
   assertPlainObject(options, "createHttpStorage(options)");
   const endpoint = String(options.endpoint || "");
   if (!endpoint) {
-    throw new TypeError("createHttpStorage().endpoint mag niet leeg zijn.");
+    throw coded(new TypeError("createHttpStorage().endpoint mag niet leeg zijn."), "BLOCKS_STORAGE_INVALID_ARGUMENT");
   }
 
   const fetchFn = options.fetch || globalThis.fetch;
   if (typeof fetchFn !== "function") {
-    throw new TypeError("createHttpStorage() verwacht fetch.");
+    throw coded(new TypeError("createHttpStorage() verwacht fetch."), "BLOCKS_STORAGE_INVALID_ARGUMENT");
   }
 
   async function parseResponse(responsePromise) {
@@ -284,7 +317,9 @@ export function createHttpStorage(options) {
     }
 
     if (!response.ok) {
-      throw new Error(body?.error || `Storageverzoek faalde met HTTP ${response.status}.`);
+      const error = coded(new Error(body?.error || `Storageverzoek faalde met HTTP ${response.status}.`), "BLOCKS_STORAGE_HTTP");
+      error.status = response.status;
+      throw error;
     }
     return body;
   }

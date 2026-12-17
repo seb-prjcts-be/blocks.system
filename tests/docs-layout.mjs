@@ -40,11 +40,11 @@ const referenceOrder = [
   "reference-system-create", "reference-container", "reference-grid", "reference-block-create",
   "reference-block-layout", "reference-content", "reference-titlebar", "reference-dragging",
   "reference-appearance", "reference-color", "reference-chance", "reference-block-controller",
-  "reference-definition-create", "reference-adapter-methods", "reference-field-signals", "reference-system-errors"
+  "reference-definition-create", "reference-adapter-methods", "reference-field-signals", "reference-storage", "reference-system-errors"
 ];
 assert.deepEqual(Object.keys(content.reference), referenceOrder, "reference content must follow the same setup-to-block-to-appearance route as the manual");
 
 const count = Object.values(content).slice(1).reduce((total, section) => total + Object.keys(section).length, 0);
-assert.equal(count, 83, "documentation content must contain the thematic reference, vanilla.waves row, both drag specimens, two layout invitations, base-color lesson and one adjustable chance lesson");
+assert.equal(count, 84, "documentation content must contain the thematic reference, vanilla.waves row, both drag specimens, two layout invitations, base-color lesson and one adjustable chance lesson");
 
 console.log("blocks.system docs layout — linear recovery contract passed");

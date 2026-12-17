@@ -77,11 +77,13 @@ const unique = (values) => [...new Set(values)].sort();
 const kebab = (name) => name.replace(/[A-Z]/g, (letter) => `-${letter.toLowerCase()}`);
 
 export async function renderApi() {
-  const [declarations, source, css, packageText] = await Promise.all([
+  const [declarations, source, css, packageText, storageDeclarations, storageSource] = await Promise.all([
     read("blocks.system.d.ts"),
     read("blocks.system.mjs"),
     read("blocks.system.css"),
-    read("package.json")
+    read("package.json"),
+    read("blocks.storage.d.ts"),
+    read("blocks.storage.mjs")
   ]);
   const packageData = JSON.parse(packageText);
   const { DOCS_RELEASE } = await import("../docs/release.mjs");
@@ -106,6 +108,13 @@ export async function renderApi() {
     const onlySource = sourceCodes.filter((code) => !declaredCodes.includes(code));
     const onlyDeclared = declaredCodes.filter((code) => !sourceCodes.includes(code));
     throw new Error(`Foutcodes lopen uiteen. Alleen in de bron: ${onlySource.join(", ") || "-"}. Alleen in de declaraties: ${onlyDeclared.join(", ") || "-"}.`);
+  }
+
+  // Hetzelfde voor de opslagmodule.
+  const storageDeclared = unique(literals(storageDeclarations, "BlocksStorageErrorCode"));
+  const storageSourceCodes = unique([...storageSource.matchAll(/"(BLOCKS_STORAGE_[A-Z_]+)"/g)].map((match) => match[1]));
+  if (JSON.stringify(storageDeclared) !== JSON.stringify(storageSourceCodes)) {
+    throw new Error(`Storagecodes lopen uiteen. Bron: ${storageSourceCodes.join(", ")}. Declaraties: ${storageDeclared.join(", ")}.`);
   }
 
   const events = [
@@ -170,6 +179,13 @@ export async function renderApi() {
     errorCodes: literals(declarations, "BlocksErrorCode"),
     issueCodes: literals(declarations, "BlocksIssueCode"),
     labels: members(declarations, "BlocksLabels").map((member) => member.name),
+    storage: {
+      module: "blocks.storage.mjs",
+      types: "blocks.storage.d.ts",
+      exports: [...storageDeclarations.replace(/\/\*[\s\S]*?\*\//g, "").matchAll(/^export\s+(function|class)\s+([A-Za-z_$][\w$]*)/gm)].map((match) => ({ name: match[2], kind: match[1] })),
+      members: members(storageDeclarations, "BlocksStorage"),
+      errorCodes: literals(storageDeclarations, "BlocksStorageErrorCode")
+    },
     dom: {
       attributesWritten: writtenAttributes,
       attributesRead: readAttributes,

@@ -299,6 +299,15 @@ for reads and multipart for documents plus files. A server can implement it
 transactionally with PHP and SQLite; authentication, authorization, schema
 validation and document meaning remain application concerns.
 `createBlocksStorage(adapter)` supports additional backends.
+Every error the storage module raises itself carries a stable `error.code`:
+`BLOCKS_STORAGE_INVALID_ARGUMENT`, `BLOCKS_STORAGE_UNKNOWN_DOCUMENT`,
+`BLOCKS_STORAGE_MISSING_DOCUMENT`, `BLOCKS_STORAGE_ASSET_EXISTS`, `BLOCKS_STORAGE_CONFLICT` or
+`BLOCKS_STORAGE_HTTP` (with `error.status`). Errors from the file system,
+`fetch` or `JSON.parse` pass through unchanged.
+A configured JSON document whose file does not exist yet throws
+`BLOCKS_STORAGE_MISSING_DOCUMENT` on `load()`. Pass
+`createJsonStorage({ ..., missing: "null" })` to read it as `null` instead;
+the first `commit()` then creates the file.
 
 The built-in variants are `regular` and `inverse`; inverse exchanges paper and
 ink across the content surface. A colour selected from your array uses one
@@ -400,10 +409,16 @@ The module also exports `version`.
 - One block: `title`, `layout`, `menu`, `docked`, `dock`, `pinned`, `pin`, `minimized`, `draggable`, `span`, `fitHeight`, `place`, `summary`, `describe`, `variant`, `color`, `remove`.
 
 Accessible menu labels follow the document language (`nl` or English) and can
-be overridden with `createBlocksSystem({ labels: { move, resize, minimize, dock, undock,
+be overridden with `createBlocksSystem({ labels: { move, moved, resize, minimize, dock, dockRail, undock,
 pin, unpin, pinnedStaysVisible, restore, close, copy, copied, copyFailed, reset, resetTitle,
 searchCount, searchHits, searchNone } })`. The search labels fill in `{total}`, `{hits}` and
-`{query}`. A locked layout removes menu headers from the keyboard tab order; their action buttons remain available.
+`{query}`.
+Each block takes its accessible name from its titlebar (`aria-labelledby`), and
+the dock rail has its own name (`dockRail`). One hidden live region per system
+(`.blocks-system-status`, `role="status"`) reads aloud where a keyboard move
+landed (`moved` fills in `{title}`, `{position}` and `{total}`) and whether
+copying worked. Enter or Space on a draggable title reads where the block
+stands and how to move it; nothing moves. A locked layout removes menu headers from the keyboard tab order; their action buttons remain available.
 
 Every new block starts with one reversible close action. It moves the block to
 a compact dock rail (`dockPosition: "top"` or `"bottom"`), shows its titlebar
@@ -445,7 +460,8 @@ reflows naturally because DOM order is the layout.
 The field emits `blocks:change` for `add`, `compact`, `dock`, `undock`, `pin`,
 `unpin`, `minimize`, `restore`, `remove` and `reset`, plus `layout` when one
 block's span, place or measured height changes, `grid` when the columns or
-rows change, `title` when a titlebar text changes and `batch` after
+rows change, `title` when a titlebar text changes, `color` and `variant` when
+`block.color` or `block.variant` really changes, and `batch` after
 `blocks.batch(fn)`. Together they cover everything `exportLayout()` records.
 Use `block.fitHeight()` after content changes to measure its real rendered
 height at the current width and apply the smallest whole-row span. While a
