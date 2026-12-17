@@ -48,6 +48,11 @@ its release note and is removed here.
 - Every error `blocks.storage` raises itself carries an `error.code`
   (`BLOCKS_STORAGE_*`); an HTTP failure also carries `error.status`.
   `docs/api.json` lists the storage module under `storage`.
+- `createJsonStorage({ missing: "null" })` reads a document whose file does
+  not exist yet as `null`; the first `commit()` creates it. Without the
+  option, such a document throws `BLOCKS_STORAGE_MISSING_DOCUMENT`.
+- Pressing Enter or Space on a draggable title reads aloud where the block
+  stands and how to move it. Nothing moves.
 - The reference has a block for the storage module (`#storage`).
 - The titlebar buttons are SVG icons on one grid, with a `title` tooltip and a
   `data-icon` attribute. See [`../MENU-ICONS.md`](../MENU-ICONS.md).
@@ -61,6 +66,9 @@ its release note and is removed here.
   `labels.dockRail`.
 - `block.color` and `block.variant` throw `BLOCKS_REMOVED` on a removed block,
   like every other setter. Before, they changed a detached element silently.
+- `createJsonStorage().load()` on a missing file throws a `RangeError` with
+  code `BLOCKS_STORAGE_MISSING_DOCUMENT` instead of the browser's
+  `NotFoundError`.
 - The Dutch search labels say `block` and `blocks` instead of `blok` and
   `blokken`, the word the documentation uses everywhere.
 

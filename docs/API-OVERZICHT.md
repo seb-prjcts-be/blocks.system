@@ -127,7 +127,7 @@ volledige lijsten staan in `blocks.system.d.ts` en in [`api.json`](api.json).
 | Export | Doet |
 |---|---|
 | `createBlocksStorage(adapter)` | Wikkelt een eigen adapter in de storage-interface met `load(keys?)` en `commit(change)`. |
-| `createJsonStorage({ directory, documents })` | Opslag in JSON-bestanden via de File System Access API. |
+| `createJsonStorage({ directory, documents, missing? })` | Opslag in JSON-bestanden via de File System Access API. Met `missing: "null"` is een bestand dat nog niet bestaat een leeg document, en maakt de eerste `commit()` het aan. |
 | `createHttpStorage({ endpoint, fetch? })` | Opslag via een HTTP-endpoint. |
 | `BlocksStorageConflictError` | Fout bij een revisieconflict tijdens `commit()`; `error.code` is `BLOCKS_STORAGE_CONFLICT`. |
 

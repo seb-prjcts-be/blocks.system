@@ -33,6 +33,16 @@ async function resolveFileHandle(root, normalizedPath, create = false) {
   return { directory, name, handle };
 }
 
+// Zoekt een bestaand bestand zonder iets aan te maken; null als het er niet is.
+async function findFileHandle(root, normalizedPath) {
+  try {
+    return await resolveFileHandle(root, normalizedPath, false);
+  } catch (error) {
+    if (error?.name === "NotFoundError") return null;
+    throw error;
+  }
+}
+
 async function createExclusiveAssetFile(root, normalizedPath) {
   const parts = normalizedPath.split("/");
   const name = parts.pop();
@@ -176,18 +186,28 @@ export function createJsonStorage(options) {
     throw coded(new TypeError("createJsonStorage().documents mag niet leeg zijn."), "BLOCKS_STORAGE_INVALID_ARGUMENT");
   }
 
+  const missing = options.missing === undefined ? "throw" : options.missing;
+  if (missing !== "throw" && missing !== "null") {
+    throw coded(new TypeError('createJsonStorage().missing verwacht "throw" of "null".'), "BLOCKS_STORAGE_INVALID_ARGUMENT");
+  }
+
   const availableKeySet = new Set(availableKeys);
   const sortedKeys = [...availableKeys].sort();
+
+  // Een ontbrekend bestand is met missing: "null" een leeg document, zodat een
+  // eerste commit het kan aanmaken. Anders zegt een vaste code wat er mist.
+  async function readDocumentFile(key) {
+    const found = await findFileHandle(root, paths[key]);
+    if (found) return found.handle.getFile();
+    if (missing === "null") return null;
+    throw coded(new RangeError(`Storagedocument ontbreekt: ${key} (${paths[key]})`), "BLOCKS_STORAGE_MISSING_DOCUMENT");
+  }
 
   async function readRevision(filesByKey) {
     const parts = await Promise.all(
       sortedKeys.map(async (key) => {
-        let file = filesByKey?.get(key);
-        if (!file) {
-          const { handle } = await resolveFileHandle(root, paths[key]);
-          file = await handle.getFile();
-        }
-        return `${key}:${file.lastModified || 0}:${file.size}`;
+        const file = filesByKey?.has(key) ? filesByKey.get(key) : await readDocumentFile(key);
+        return file ? `${key}:${file.lastModified || 0}:${file.size}` : `${key}:missing`;
       })
     );
     return parts.join("|");
@@ -199,10 +219,9 @@ export function createJsonStorage(options) {
 
     const entries = await Promise.all(
       selectedKeys.map(async (key) => {
-        const { handle } = await resolveFileHandle(root, paths[key]);
-        const file = await handle.getFile();
+        const file = await readDocumentFile(key);
         filesByKey.set(key, file);
-        return [key, JSON.parse(await file.text())];
+        return [key, file ? JSON.parse(await file.text()) : null];
       })
     );
 
@@ -230,27 +249,34 @@ export function createJsonStorage(options) {
     ]);
 
     const backups = [];
-    const createdAssets = [];
+    const createdFiles = [];
 
     try {
       for (const asset of change.assets) {
         const target = await createExclusiveAssetFile(root, asset.path);
-        createdAssets.push(target);
+        createdFiles.push(target);
         await writeFile(target.handle, await asset.file.arrayBuffer());
       }
 
       for (const [key, serializedContent] of serializedDocuments) {
-        const target = await resolveFileHandle(root, paths[key]);
-        const currentFile = await target.handle.getFile();
-        backups.push({ handle: target.handle, value: await currentFile.text() });
-        await writeFile(target.handle, serializedContent);
+        const existing = await findFileHandle(root, paths[key]);
+        if (existing) {
+          const currentFile = await existing.handle.getFile();
+          backups.push({ handle: existing.handle, value: await currentFile.text() });
+          await writeFile(existing.handle, serializedContent);
+        } else {
+          // Een nieuw document: bij een fout verdwijnt het weer.
+          const created = await resolveFileHandle(root, paths[key], true);
+          createdFiles.push(created);
+          await writeFile(created.handle, serializedContent);
+        }
       }
     } catch (error) {
       try {
         for (const backup of backups) {
           await writeFile(backup.handle, backup.value);
         }
-        for (const asset of createdAssets) {
+        for (const asset of createdFiles) {
           await asset.directory.removeEntry?.(asset.name);
         }
       } catch (rollbackError) {

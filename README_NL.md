@@ -313,9 +313,13 @@ toepassing. `createBlocksStorage(adapter)` laat een derde backend hetzelfde
 contract implementeren.
 Elke fout die de opslagmodule zelf gooit, draagt een vaste `error.code`:
 `BLOCKS_STORAGE_INVALID_ARGUMENT`, `BLOCKS_STORAGE_UNKNOWN_DOCUMENT`,
-`BLOCKS_STORAGE_ASSET_EXISTS`, `BLOCKS_STORAGE_CONFLICT` of
+`BLOCKS_STORAGE_MISSING_DOCUMENT`, `BLOCKS_STORAGE_ASSET_EXISTS`, `BLOCKS_STORAGE_CONFLICT` of
 `BLOCKS_STORAGE_HTTP` (met `error.status`). Fouten van het bestandssysteem,
 `fetch` of `JSON.parse` gaan ongewijzigd door.
+Een ingesteld JSON-document waarvan het bestand nog niet bestaat, gooit bij
+`load()` `BLOCKS_STORAGE_MISSING_DOCUMENT`. Met
+`createJsonStorage({ ..., missing: "null" })` lees je het als `null`; de eerste
+`commit()` maakt het bestand dan aan.
 
 De ingebouwde varianten zijn `regular` en `inverse`; inverse wisselt papier en
 inkt over het inhoudsvlak. Een kleur uit je array gebruikt één generieke
@@ -430,7 +434,9 @@ Elk block ontleent zijn toegankelijke naam aan zijn titelbalk
 (`aria-labelledby`), en de dockrail heeft een eigen naam (`dockRail`). Eén
 verborgen live-regio per systeem (`.blocks-system-status`, `role="status"`)
 leest voor waar een verplaatsing met het toetsenbord landde (`moved` vult
-`{title}`, `{position}` en `{total}` in) en of kopiëren lukte. Bij een vergrendelde layout verdwijnen menuheaders uit de toetsenbordvolgorde; hun actieknoppen blijven bereikbaar.
+`{title}`, `{position}` en `{total}` in) en of kopiëren lukte. Enter of spatie
+op een versleepbare titel leest voor waar het block staat en hoe het verder
+kan; er verschuift niets. Bij een vergrendelde layout verdwijnen menuheaders uit de toetsenbordvolgorde; hun actieknoppen blijven bereikbaar.
 
 Ieder nieuw block krijgt standaard één omkeerbare sluitactie. Die verplaatst het
 block naar een compacte dockrail (`dockPosition: "top"` of `"bottom"`), toont

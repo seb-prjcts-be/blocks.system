@@ -1408,11 +1408,26 @@ export function createBlocksSystem(options = {}) {
 
         function moveWithKeyboard(event) {
             if (!draggableEnabled || !surface || !(event.target instanceof Element)) return;
-            if (!new Set(["ArrowLeft", "ArrowUp", "ArrowRight", "ArrowDown"]).has(event.key)) return;
+            const activates = event.key === "Enter" || event.key === " ";
+            if (!activates && !new Set(["ArrowLeft", "ArrowUp", "ArrowRight", "ArrowDown"]).has(event.key)) return;
             const handle = event.target.closest(".blocks-system-title");
             const shell = handle?.closest(".blocks-system-object");
             if (!handle || event.target !== handle || !shell || shell.parentElement !== surface) return;
             if (shell.getAttribute("data-block-draggable") !== "true") return;
+
+            // De titel is een knop: Enter of spatie zegt waar het block staat
+            // en hoe het verder kan. Er verschuift niets.
+            if (activates) {
+                event.preventDefault();
+                const ordered = directObjects();
+                const id = shell.getAttribute("data-block-object");
+                announce(`${formatLabel(labels.moved, {
+                    title: objects.get(id)?.title || id,
+                    position: ordered.indexOf(shell) + 1,
+                    total: ordered.length
+                })}. ${labels.move}`);
+                return;
+            }
 
             if (layoutMode === "fixed-grid") {
                 if (!moveGridWithKeyboard(shell, event.key)) return;

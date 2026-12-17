@@ -154,7 +154,8 @@ Elk block ontleent zijn naam aan zijn titelbalk (`aria-labelledby`); de
 dockrail heeft een eigen naam (`labels.dockRail`). `attach()` zet één verborgen
 live-regio (`.blocks-system-status`, `role="status"`) aan het einde van de
 body. Daarin meldt het systeem waar een verplaatsing met het toetsenbord
-landde (`labels.moved`) en of kopiëren lukte. `destroy()` haalt ze weer weg.
+landde (`labels.moved`) en of kopiëren lukte. Enter of spatie op een
+versleepbare titel zegt waar het block staat en hoe het verder kan. `destroy()` haalt ze weer weg.
 
 ## Voor machines
 

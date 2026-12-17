@@ -102,13 +102,17 @@ try {
       titleHandle.focus();
       titleHandle.dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowRight", bubbles: true }));
       await frame();
+      const announcedMove = document.querySelector(".blocks-system-status")?.textContent ?? null;
+      const orderBeforeEnter = JSON.stringify(blocks.exportLayout().blocks);
+      titleHandle.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", bubbles: true, cancelable: true }));
+      out.enter = { text: document.querySelector(".blocks-system-status")?.textContent ?? null, unchanged: orderBeforeEnter === JSON.stringify(blocks.exportLayout().blocks) };
       out.a11y = {
         named: titleId ? document.getElementById(titleId)?.textContent : null,
         uniqueTitleIds: one.element.getAttribute("aria-labelledby") !== two.element.getAttribute("aria-labelledby"),
         dockRail,
         statusRole: status?.getAttribute("role") ?? null,
         statusHidden: status ? getComputedStyle(status).clipPath !== "none" && status.getBoundingClientRect().width <= 1 : null,
-        announced: status?.textContent ?? null
+        announced: announcedMove
       };
 
       // --- momentopname met raster, en controleren zonder wijzigen
@@ -269,6 +273,8 @@ try {
   assert.equal(v.a11y.statusRole, "status", "the system must keep one live region");
   assert.equal(v.a11y.statusHidden, true, "the live region must be read aloud, not shown");
   assert.match(v.a11y.announced ?? "", /^Eerste: position \d of \d$/, "a keyboard move must be announced");
+  assert.match(v.enter.text ?? "", /^Eerste: position \d of \d\. move with the arrow keys$/, "Enter on the title must say where the block is and how to move it");
+  assert.equal(v.enter.unchanged, true, "Enter on the title must not move anything");
 
   assert.deepEqual(v.snapshotGrid, { columns: 4, rows: 2 }, "exportLayout() must name the grid it was made for");
   assert.equal(v.freeGrid, null, "a free layout has no grid to export");

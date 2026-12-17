@@ -32,6 +32,7 @@ export interface BlocksStorageAdapter {
 export type BlocksStorageErrorCode =
   | "BLOCKS_STORAGE_INVALID_ARGUMENT"
   | "BLOCKS_STORAGE_UNKNOWN_DOCUMENT"
+  | "BLOCKS_STORAGE_MISSING_DOCUMENT"
   | "BLOCKS_STORAGE_ASSET_EXISTS"
   | "BLOCKS_STORAGE_CONFLICT"
   | "BLOCKS_STORAGE_HTTP";
@@ -51,6 +52,8 @@ export function createBlocksStorage(adapter: BlocksStorageAdapter): BlocksStorag
 export function createJsonStorage(options: {
   directory: FileSystemDirectoryHandle;
   documents: Record<string, string>;
+  /** What load() does with a configured document whose file does not exist yet. "throw" (default) throws BLOCKS_STORAGE_MISSING_DOCUMENT; "null" returns null for it, and the first commit() creates the file. */
+  missing?: "throw" | "null";
 }): BlocksStorage;
 
 export function createHttpStorage(options: {

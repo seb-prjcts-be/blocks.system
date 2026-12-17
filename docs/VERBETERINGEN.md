@@ -215,9 +215,9 @@ markup-contract van `hydrate()` en de testopdrachten, en een geëxporteerde
 ## Buiten de tien
 
 - **Toegankelijkheid.** Stand 2026-12-17: het block heeft nu een naam, de dock
-  een eigen label en verplaatsen en kopiëren worden voorgelezen. Open blijft
-  de titel met `role="button"` die niets doet op Enter of spatie; een test
-  legt die rol vast, dus dat wacht op een beslissing.
+  een eigen label en verplaatsen en kopiëren worden voorgelezen. Enter en
+  spatie op de titel lezen voor waar het block staat en hoe het verder kan,
+  zodat de rol `button` klopt.
   Oorspronkelijk: het block (`<section>`) heeft geen toegankelijke naam.
   De titel heeft `role="button"` maar doet niets op Enter of spatie. De dock
   draagt het label van de sluitknop. Kopiëren en verplaatsen met het
@@ -230,5 +230,6 @@ markup-contract van `hydrate()` en de testopdrachten, en een geëxporteerde
   keer `v0.6.1` of `?v=` in 17 bestanden. Een `tools/release.mjs` kan dat doen.
 - **De pin van de consument.** Niets meldt op welke commit de Lucas Gent-site
   staat en wat ze mist.
-- **Opslag.** Geen `list`, `delete` of `has`; `load` gooit bij een ontbrekend
-  bestand, dus er is geen eerste keer.
+- **Opslag.** Geen `list`, `delete` of `has`. Stand 2026-12-17: een ontbrekend
+  bestand geeft `BLOCKS_STORAGE_MISSING_DOCUMENT`, of met `missing: "null"`
+  een leeg document dat de eerste `commit()` aanmaakt.

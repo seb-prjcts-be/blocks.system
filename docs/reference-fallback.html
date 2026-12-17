@@ -314,7 +314,7 @@ const source = blocks.snippet(&quot;block-note&quot;, { text: &quot;hello&quot; 
 <tr><td data-label="kind + hook">hook · .blocks-system-surface</td><td data-label="purpose">The attached field and its layout tokens.</td></tr>
 <tr><td data-label="kind + hook">hook · .blocks-system-object</td><td data-label="purpose">One outer block.</td></tr>
 <tr><td data-label="kind + hook">hook · .blocks-system-menu</td><td data-label="purpose">Structural title bar and pointer drag area.</td></tr>
-<tr><td data-label="kind + hook">hook · .blocks-system-title</td><td data-label="purpose">Keyboard drag handle with button semantics while dragging is enabled. Its id names the block through aria-labelledby.</td></tr>
+<tr><td data-label="kind + hook">hook · .blocks-system-title</td><td data-label="purpose">Keyboard drag handle with button semantics while dragging is enabled: arrows move, Enter or Space reads where the block stands. Its id names the block through aria-labelledby.</td></tr>
 <tr><td data-label="kind + hook">hook · .blocks-system-content</td><td data-label="purpose">Content host.</td></tr>
 <tr><td data-label="kind + hook">hook · .blocks-system-status</td><td data-label="purpose">One hidden live region per system (role=&quot;status&quot;). It reads aloud where a keyboard move landed (label moved) and whether copying worked.</td></tr>
 <tr><td data-label="kind + hook">hook · .blocks-system-drop-preview</td><td data-label="purpose">Pointer landing preview.</td></tr>
@@ -346,13 +346,13 @@ const storage = createJsonStorage({
 
 const { documents, revision } = await storage.load([&quot;page&quot;]);
 await storage.commit({ revision, documents: { page: documents.page } });</code></pre>
-  <div class="reference-table-wrap"><table class="reference-table"><thead><tr><th>kind + export</th><th>purpose</th></tr></thead><tbody><tr><td data-label="kind + export">method · createJsonStorage({ directory, documents })</td><td data-label="purpose">JSON files in a folder through the File System Access API; documents maps each key to a relative path.</td></tr>
+  <div class="reference-table-wrap"><table class="reference-table"><thead><tr><th>kind + export</th><th>purpose</th></tr></thead><tbody><tr><td data-label="kind + export">method · createJsonStorage({ directory, documents, missing? })</td><td data-label="purpose">JSON files in a folder through the File System Access API; documents maps each key to a relative path. A file that does not exist yet throws BLOCKS_STORAGE_MISSING_DOCUMENT, or reads as null with missing: &quot;null&quot;, so the first commit() can create it.</td></tr>
 <tr><td data-label="kind + export">method · createHttpStorage({ endpoint, fetch? })</td><td data-label="purpose">The same contract against an endpoint: JSON to load, multipart to commit; HTTP 409 becomes a conflict.</td></tr>
 <tr><td data-label="kind + export">method · createBlocksStorage(adapter)</td><td data-label="purpose">Wraps your own load(keys) and commit(change) in the same contract.</td></tr>
 <tr><td data-label="kind + export">method · storage.load(keys?)</td><td data-label="purpose">Returns { documents, revision } for the given keys, or for all of them.</td></tr>
 <tr><td data-label="kind + export">method · storage.commit(change)</td><td data-label="purpose">Saves { documents, assets?, revision } and returns the new revision.</td></tr>
 <tr><td data-label="kind + export">property · BlocksStorageConflictError</td><td data-label="purpose">Thrown when the revision is out of date; error.code is BLOCKS_STORAGE_CONFLICT.</td></tr></tbody></table></div>
-  <p class="reference-details">When the stored revision changed in the meantime, commit() stops with BlocksStorageConflictError instead of overwriting newer work. Every error the module raises itself carries error.code: BLOCKS_STORAGE_INVALID_ARGUMENT, BLOCKS_STORAGE_UNKNOWN_DOCUMENT, BLOCKS_STORAGE_ASSET_EXISTS, BLOCKS_STORAGE_CONFLICT or BLOCKS_STORAGE_HTTP (with error.status). Errors from the file system, fetch or JSON.parse pass through unchanged. Sign-in, rights and validation stay with the application.</p>
+  <p class="reference-details">When the stored revision changed in the meantime, commit() stops with BlocksStorageConflictError instead of overwriting newer work. Every error the module raises itself carries error.code: BLOCKS_STORAGE_INVALID_ARGUMENT, BLOCKS_STORAGE_UNKNOWN_DOCUMENT, BLOCKS_STORAGE_MISSING_DOCUMENT, BLOCKS_STORAGE_ASSET_EXISTS, BLOCKS_STORAGE_CONFLICT or BLOCKS_STORAGE_HTTP (with error.status). Errors from the file system, fetch or JSON.parse pass through unchanged. Sign-in, rights and validation stay with the application.</p>
 </section>
 
 <section id="errors" class="reference-fallback-entry">

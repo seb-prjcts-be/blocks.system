@@ -896,7 +896,7 @@
         { "cells": ["hook · .blocks-system-surface", "The attached field and its layout tokens."] },
         { "cells": ["hook · .blocks-system-object", "One outer block."] },
         { "cells": ["hook · .blocks-system-menu", "Structural title bar and pointer drag area."] },
-        { "cells": ["hook · .blocks-system-title", "Keyboard drag handle with button semantics while dragging is enabled. Its id names the block through aria-labelledby."] },
+        { "cells": ["hook · .blocks-system-title", "Keyboard drag handle with button semantics while dragging is enabled: arrows move, Enter or Space reads where the block stands. Its id names the block through aria-labelledby."] },
         { "cells": ["hook · .blocks-system-content", "Content host."] },
         { "cells": ["hook · .blocks-system-status", "One hidden live region per system (role=\"status\"). It reads aloud where a keyboard move landed (label moved) and whether copying worked."] },
         { "cells": ["hook · .blocks-system-drop-preview", "Pointer landing preview."] },
@@ -929,10 +929,10 @@
         "const { documents, revision } = await storage.load([\"page\"]);",
         "await storage.commit({ revision, documents: { page: documents.page } });"
       ],
-      "details": "When the stored revision changed in the meantime, commit() stops with BlocksStorageConflictError instead of overwriting newer work. Every error the module raises itself carries error.code: BLOCKS_STORAGE_INVALID_ARGUMENT, BLOCKS_STORAGE_UNKNOWN_DOCUMENT, BLOCKS_STORAGE_ASSET_EXISTS, BLOCKS_STORAGE_CONFLICT or BLOCKS_STORAGE_HTTP (with error.status). Errors from the file system, fetch or JSON.parse pass through unchanged. Sign-in, rights and validation stay with the application.",
+      "details": "When the stored revision changed in the meantime, commit() stops with BlocksStorageConflictError instead of overwriting newer work. Every error the module raises itself carries error.code: BLOCKS_STORAGE_INVALID_ARGUMENT, BLOCKS_STORAGE_UNKNOWN_DOCUMENT, BLOCKS_STORAGE_MISSING_DOCUMENT, BLOCKS_STORAGE_ASSET_EXISTS, BLOCKS_STORAGE_CONFLICT or BLOCKS_STORAGE_HTTP (with error.status). Errors from the file system, fetch or JSON.parse pass through unchanged. Sign-in, rights and validation stay with the application.",
       "headers": ["kind + export", "purpose"],
       "rows": [
-        { "cells": ["method · createJsonStorage({ directory, documents })", "JSON files in a folder through the File System Access API; documents maps each key to a relative path."] },
+        { "cells": ["method · createJsonStorage({ directory, documents, missing? })", "JSON files in a folder through the File System Access API; documents maps each key to a relative path. A file that does not exist yet throws BLOCKS_STORAGE_MISSING_DOCUMENT, or reads as null with missing: \"null\", so the first commit() can create it."] },
         { "cells": ["method · createHttpStorage({ endpoint, fetch? })", "The same contract against an endpoint: JSON to load, multipart to commit; HTTP 409 becomes a conflict."] },
         { "cells": ["method · createBlocksStorage(adapter)", "Wraps your own load(keys) and commit(change) in the same contract."] },
         { "cells": ["method · storage.load(keys?)", "Returns { documents, revision } for the given keys, or for all of them."] },
