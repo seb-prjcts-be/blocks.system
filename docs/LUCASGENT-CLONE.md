@@ -14,18 +14,18 @@ pin, schrijf dan de nieuwe commit bovenaan en ruim de afgewerkte lijst op.
 
 | | |
 |---|---|
-| Pin in de clone | `73036ee` (`index.php`, regel 47), sinds 2026-11-10 |
-| Vorige pin | `5787bdd` |
-| Clone-commit van de pin | `0fe06c9`, gepusht op 2026-11-10 |
-| Lib sinds de pin | de ronde van 2026-12-17 hieronder; daarvoor alleen de docs-site (`2127ac5`) en dit logboek |
+| Pin in de clone | tag `v0.7.0` (`index.php`, regel 47), sinds 2026-12-17 |
+| Vorige pin | `73036ee` |
+| Clone-commit van de pin | `b4c6d24`, 2026-12-17 |
+| Lib sinds de pin | alleen een testfix (Chrome-starttijd in de testharness) |
 
-De ronde van 2026-11-10 zit in de pin. Ze blijft staan als naslag tot de
-volgende ronde.
+De rondes van 2026-11-10 en 2026-12-17 zitten in de pin. Ze blijven staan als
+naslag tot de volgende ronde.
 
 ## Ronde van 2026-12-17: toegankelijkheid, kleur en variant, opslagcodes
 
-Nog niet in de pin. Nagekeken door te lezen en te zoeken in de clone, niet door
-te draaien.
+Zit in de pin sinds `v0.7.0`. Eerst nagekeken door te lezen en te zoeken in de
+clone, daarna in de cloud gedraaid (zie de uitslag onder de tabel).
 
 | Wijziging in de lib | Wat de clone merkt |
 |---|---|
@@ -37,8 +37,21 @@ te draaien.
 | De Nederlandse zoekstatus zegt `29 blocks` in plaats van `29 blokken` | Zichtbaar op `/kaart` (`.kaart-zoek__stand`). De site zegt zelf al "weggezette blocks". Wil je "blokken" houden: geef `searchCount`, `searchHits` en `searchNone` mee in `js/kaart.mjs`. |
 | Opslagfouten dragen een code | De clone laadt `blocks.system/storage` in de import map, maar ik vond geen code die het gebruikt. |
 
-Bij de test letten op: de kaart (zoekstatus) en de editor (kleur en variant
-wijzigen, daarna bewaren).
+Uitslag in de cloud (2026-12-17), met `php -S` en jsDelivr omgeleid naar de
+bestanden van de tag:
+
+- Zeven pagina's op 1440, 1024, 390 en 320 px meten identiek op `73036ee` en
+  `v0.7.0`: geen horizontale overloop, geen afgesneden of verschoven blocks,
+  geen paginafouten. De enige consolefouten zijn de ontbrekende beelden uit
+  `mediakhsl`, op beide pins.
+- `/kaart` toont `134 blocks` en na een zoekopdracht `4 van 134 blocks, beste
+  treffer bovenaan`.
+- De startpagina heeft zes blocks met `aria-labelledby` en de verborgen
+  statusregel.
+
+Nog na te kijken op PRJCTS01 met `node scripts/check.mjs`: de editor (kleur en
+variant wijzigen, daarna bewaren). De cloud draait die poort niet, want ze
+verwacht Apache op `localhost`.
 
 ## Uitslag van de test (2026-11-10, PRJCTS01)
 
