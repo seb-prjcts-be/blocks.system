@@ -53,9 +53,12 @@ function createStaticServer(root) {
 function waitForDevTools(process) {
   return new Promise(function (resolveTools, rejectTools) {
     let output = "";
+    // Een koude runner heeft soms meer dan 15 seconden nodig voor de eerste
+    // Chrome-start. De foutmelding draagt Chrome's eigen uitvoer mee.
     const timeout = setTimeout(function () {
-      rejectTools(new Error("Chrome DevTools startte niet binnen 15 seconden."));
-    }, 15000);
+      process.kill();
+      rejectTools(new Error(`Chrome DevTools startte niet binnen 60 seconden.\n${output.slice(-2000)}`));
+    }, 60000);
     process.stderr.on("data", function (chunk) {
       output += chunk.toString();
       const match = output.match(/DevTools listening on (ws:\/\/[^\s]+)/);
@@ -169,6 +172,9 @@ export async function startBrowserHarness(root, viewport = {}) {
       "--headless=new",
       "--disable-gpu",
       "--no-sandbox",
+      "--no-first-run",
+      "--no-default-browser-check",
+      "--disable-dev-shm-usage",
       "--remote-debugging-port=0",
       `--user-data-dir=${profile}`,
       "about:blank"
