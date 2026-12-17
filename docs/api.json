@@ -1,13 +1,13 @@
 {
   "schema": "blocks.system/api@1",
   "name": "blocks.system",
-  "version": "0.6.1",
+  "version": "0.7.0",
   "description": "A small, dependency-free browser system for individually addressable HTML, canvas and custom objects.",
-  "describes": "main (after v0.6.1, not released yet)",
+  "describes": "v0.7.0",
   "install": {
     "stable": {
-      "module": "https://cdn.jsdelivr.net/gh/seb-prjcts-be/blocks.system@v0.6.1/blocks.system.mjs",
-      "style": "https://cdn.jsdelivr.net/gh/seb-prjcts-be/blocks.system@v0.6.1/blocks.system.css"
+      "module": "https://cdn.jsdelivr.net/gh/seb-prjcts-be/blocks.system@v0.7.0/blocks.system.mjs",
+      "style": "https://cdn.jsdelivr.net/gh/seb-prjcts-be/blocks.system@v0.7.0/blocks.system.css"
     },
     "types": "blocks.system.d.ts",
     "dependencies": "none"
@@ -16,7 +16,7 @@
     "humans": "https://seb-prjcts-be.github.io/blocks.system/",
     "agents": "llms.txt",
     "howItWorks": "docs/WERKING.md",
-    "unreleased": "docs/releases/unreleased.md"
+    "unreleased": null
   },
   "exports": [
     {

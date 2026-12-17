@@ -8,8 +8,9 @@ wil maken, leest [`llms.txt`](llms.txt).
 1. [`docs/WERKING.md`](docs/WERKING.md): hoe de delen samenhangen.
 2. [`docs/api.json`](docs/api.json): de publieke API als data.
 3. [`docs/development.md`](docs/development.md): topologie, routes en uitgeven.
-4. [`docs/releases/unreleased.md`](docs/releases/unreleased.md): wat op main
-   staat en nog niet in een tag zit.
+4. `docs/releases/unreleased.md`: wat op main staat en nog niet in een tag
+   zit. Bestaat het niet, dan is main gelijk aan de laatste tag; maak het aan
+   bij de eerste wijziging na een release (zie `docs/development.md`).
 
 ## Vaste regels
 

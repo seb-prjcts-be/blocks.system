@@ -2,8 +2,9 @@
 
 Dit is de volledige publieke API zoals `blocks.system.d.ts` en
 `blocks.storage.d.ts` ze beschrijven. De exacte argumenten, foutcodes en
-CSS-haken staan in de [reference](api.html). Wat nog niet in een uitgebrachte
-versie zit, staat in [`releases/unreleased.md`](releases/unreleased.md).
+CSS-haken staan in de [reference](api.html). Wat er in elke versie bijkwam,
+staat in [`releases/`](releases/); de recentste is
+[`releases/v0.7.0.md`](releases/v0.7.0.md).
 
 ## Module-exports (`blocks.system.mjs`)
 

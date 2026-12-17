@@ -143,7 +143,12 @@ if (candidateMode) {
 }
 const stableModuleUrl = `data:text/javascript;base64,${Buffer.from(stableSource).toString("base64")}`;
 const stableModule = await import(stableModuleUrl);
-assert.deepEqual(Object.keys(stableModule).sort(), ["createBlocksSystem", "startBlock", "system"], "stable tag must expose the documented module entrypoints");
+for (const entrypoint of ["createBlocksSystem", "startBlock", "system"]) {
+  assert.ok(Object.hasOwn(stableModule, entrypoint), `stable tag must expose ${entrypoint}`);
+}
+if (DOCS_RELEASE.releaseStatus === "released") {
+  assert.deepEqual(Object.keys(stableModule).sort(), exportedRuntimeNames(), "stable tag exports must equal the declarations");
+}
 assert.ok(stableCss.includes(".blocks-system-surface"), "stable tag must contain the documented stylesheet");
 if (DOCS_RELEASE.releaseStatus === "released") {
   const [currentSource, currentCss] = await Promise.all([

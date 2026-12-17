@@ -84,7 +84,8 @@ const patchReleaseNotes = await read("docs/releases/v0.4.1.md");
 const boundaryReleaseNotes = await read("docs/releases/v0.4.2.md");
 const previousReleaseNotes = await read("docs/releases/v0.5.0.md");
 const minorReleaseNotes = await read("docs/releases/v0.6.0.md");
-const currentReleaseNotes = await read("docs/releases/v0.6.1.md");
+const patchReleaseNotes061 = await read("docs/releases/v0.6.1.md");
+const currentReleaseNotes = await read("docs/releases/v0.7.0.md");
 const eli10Source = await read("docs/eli10-schema.mjs");
 const vanillaWavesSource = await read("docs/vanilla-waves-demo.mjs");
 const siteDemoFiles = [
@@ -116,13 +117,13 @@ for (const [page, entry] of docsShellEntries) {
 }
 
 assert.deepEqual(DOCS_RELEASE, {
-  sourceRef: "main",
-  releaseStatus: "unreleased",
-  packageVersion: "0.6.1",
-  stableRef: "v0.6.1",
+  sourceRef: "v0.7.0",
+  releaseStatus: "released",
+  packageVersion: "0.7.0",
+  stableRef: "v0.7.0",
   nextRelease: null,
-  stableCdnBase: "https://cdn.jsdelivr.net/gh/seb-prjcts-be/blocks.system@v0.6.1"
-}, "docs release metadata must identify the unreleased main source while v0.6.1 remains the latest stable tag");
+  stableCdnBase: "https://cdn.jsdelivr.net/gh/seb-prjcts-be/blocks.system@v0.7.0"
+}, "docs release metadata must identify the released v0.7.0 source");
 assert.equal(DOCS_RELEASE.packageVersion, packageData.version, "docs metadata must reflect the current package version");
 // Eén bestand zegt wat main heeft en de stabiele tag niet; de README's, het
 // API-overzicht en WERKING.md verwijzen ernaar in plaats van het te herhalen.
@@ -166,8 +167,11 @@ for (const previousChange of ["minimum", "rowHeight", "startBlock", "BLOCKS_GRID
 for (const minorChange of ["pin", "pinnedStaysVisible", "dockPosition", "summary", "reset()", "version: 1", "Migration"]) {
   assert.ok(minorReleaseNotes.includes(minorChange), `v0.6.0 release notes miss ${minorChange}`);
 }
-for (const currentChange of ["saveBaseline()", "reset()", "Migration"]) {
-  assert.ok(currentReleaseNotes.includes(currentChange), `v0.6.1 release notes miss ${currentChange}`);
+for (const patchChange061 of ["saveBaseline()", "reset()", "Migration"]) {
+  assert.ok(patchReleaseNotes061.includes(patchChange061), `v0.6.1 release notes miss ${patchChange061}`);
+}
+for (const currentChange of ["hydrate(", "resolveAddress(", "bindSearch(", "block(id)", "destroy()", "error.code", "onIssue", "BLOCKS_STORAGE_", "Migration"]) {
+  assert.ok(currentReleaseNotes.includes(currentChange), `v0.7.0 release notes miss ${currentChange}`);
 }
 for (const [page, html] of [["manual", manualHtml], ["reference", apiHtml]]) {
   assert.match(html, /data-docs-source-prefix/, `${page} must visibly identify its current source line`);
@@ -520,7 +524,7 @@ const mainCdnBase = DOCS_RELEASE.stableCdnBase;
 const manualStartContent = JSON.stringify([docsContent.manual["manual-start-a"], docsContent.manual["manual-start-b"]]);
 assert.ok(manualStartContent.includes(mainCdnBase), "manual installation snippets must use the immutable stable ref");
 assert.match(siteDemos["docs/shell.mjs"], /docsSourceLabel\(\)/, "the shared shell must render canonical source metadata");
-assert.doesNotMatch(apiHtml, /main · unreleased/, "the released reference must identify the immutable v0.6.1 source");
+assert.doesNotMatch(apiHtml, /main · unreleased/, "the released reference must identify the immutable v0.7.0 source");
 assert.deepEqual(packageData.exports["."], {
   types: "./blocks.system.d.ts",
   default: "./blocks.system.mjs"

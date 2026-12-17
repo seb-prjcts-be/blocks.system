@@ -132,8 +132,8 @@ heen gaat. Alleen `hydrate()` schrijft zelf naar `localStorage`.
    een terugzetknop zolang er iets bewaard is.
 6. Springt naar het block uit `?block=` of `#id`.
 
-Wat nog niet in een uitgebrachte versie zit, staat in
-[`releases/unreleased.md`](releases/unreleased.md).
+Wat er in `v0.7.0` bijkwam, staat in
+[`releases/v0.7.0.md`](releases/v0.7.0.md).
 
 ## Fouten, meldingen en opruimen
 
